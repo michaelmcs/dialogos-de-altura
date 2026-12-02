@@ -57,6 +57,7 @@ fetch(API + '?raw=1', { credentials: 'omit' })
     document.open();
     document.write(html);
     document.close();
+    document.title = 'Diálogos de Altura 2026 | Universidad Nacional del Altiplano (UNA Puno)';
   })
   .catch(function () {
     document.getElementById('carga').innerHTML = '<b>Diálogos de Altura 2026</b><p>No se pudo cargar la página. Revisa tu conexión y vuelve a intentarlo.</p><p><a href="' + API + '">Abrir la versión alternativa</a></p>';
