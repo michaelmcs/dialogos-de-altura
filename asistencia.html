@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registro de asistencia | Diálogos de Altura 2026</title>
+<meta property="og:title" content="Registro de asistencia | Diálogos de Altura 2026">
+<meta property="og:description" content="Registra tu asistencia de inicio y de cierre para recibir tu constancia de participación.">
+<meta name="theme-color" content="#2E7A7A">
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Arial,sans-serif; background:linear-gradient(180deg,#E2EFEE,#CFE4E3); color:#1F2937; min-height:100vh; padding:20px 14px; }
+  .caja { max-width:520px; margin:0 auto; background:#fff; border-radius:16px; box-shadow:0 10px 30px rgba(18,78,86,.15); overflow:hidden; }
+  .cab { background:#2E7A7A; color:#fff; text-align:center; padding:20px 16px; }
+  .cab small { letter-spacing:1px; font-size:11px; opacity:.9; }
+  .cab h1 { font-size:22px; margin:6px 0 4px; }
+  .cab p { margin:0; font-size:14px; }
+  form { padding:20px; }
+  label { display:block; font-weight:bold; font-size:13px; margin:14px 0 6px; color:#124E56; }
+  input { width:100%; padding:12px; font-size:16px; border:1.5px solid #D1D5DB; border-radius:10px; }
+  input:focus { outline:none; border-color:#2E7A7A; }
+  .ayuda { font-size:12px; color:#6B7280; margin-top:5px; min-height:16px; }
+  .ok { color:#15803D; }
+  .momentos { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .mom { border:1.5px solid #D1D5DB; border-radius:10px; padding:14px; text-align:center; font-weight:bold; cursor:pointer; }
+  .mom input { display:none; }
+  .mom.on { background:#2E7A7A; border-color:#2E7A7A; color:#fff; }
+  button { width:100%; margin-top:20px; padding:14px; font-size:16px; font-weight:bold; border:0; border-radius:10px; background:#E07A2E; color:#fff; cursor:pointer; }
+  button:disabled { opacity:.6; cursor:wait; }
+  .err { color:#B91C1C; font-size:14px; margin-top:12px; min-height:18px; }
+  .exito { display:none; text-align:center; padding:28px 20px; }
+  .exito .chk { font-size:52px; color:#15803D; }
+  .exito h2 { color:#124E56; margin:8px 0; }
+  .pie { text-align:center; font-size:12px; color:#4B5563; margin:16px auto 0; max-width:520px; }
+  .pie a { color:#2E7A7A; }
+</style>
+</head>
+<body>
+<div class="caja">
+  <div class="cab">
+    <small>UNIVERSIDAD NACIONAL DEL ALTIPLANO (UNA PUNO)</small>
+    <h1>Registro de asistencia</h1>
+    <p>Diálogos de Altura 2026</p>
+  </div>
+  <form id="f" autocomplete="off">
+    <label>Momento de registro</label>
+    <div class="momentos">
+      <label class="mom" id="mInicio"><input type="radio" name="momento" value="Inicio">Inicio de la sesión</label>
+      <label class="mom" id="mCierre"><input type="radio" name="momento" value="Cierre">Cierre de la sesión</label>
+    </div>
+    <label for="dni">DNI</label>
+    <input id="dni" inputmode="numeric" maxlength="8" placeholder="8 dígitos">
+    <div class="ayuda" id="ayudaDni">Al completar los 8 dígitos buscamos tus nombres automáticamente.</div>
+    <label for="nombres">Nombres</label>
+    <input id="nombres" maxlength="80">
+    <label for="paterno">Apellido paterno</label>
+    <input id="paterno" maxlength="60">
+    <label for="materno">Apellido materno</label>
+    <input id="materno" maxlength="60">
+    <button type="submit" id="btn">Registrar asistencia</button>
+    <div class="err" id="err"></div>
+  </form>
+  <div class="exito" id="exito">
+    <div class="chk">✔</div>
+    <h2>¡Asistencia registrada!</h2>
+    <p id="msj"></p>
+    <p style="font-size:13px;color:#6B7280">Recuerda registrar también tu asistencia de inicio y de cierre para recibir tu constancia de participación.</p>
+  </div>
+</div>
+<p class="pie">Organizan: Vicerrectorado Académico y Dirección de Gestión Académica.<br><a href="./">Volver a la página de Diálogos de Altura 2026</a></p>
+<script>
+var API = 'https://script.google.com/macros/s/AKfycby2LOdTCEbWIqHs7xwlE1V7rKoc65bcopSxcXW_eY5BtLHZSzWEZUyYQEWvbShLy6dy7Q/exec';
+function llamar(fn, args) {
+  return fetch(API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { if (j.error) throw new Error(j.error); return j.result; });
+}
+var $ = function (id) { return document.getElementById(id); };
+// Momento sugerido según la hora: antes de las 6:30 pm, inicio; después, cierre
+(function () {
+  var h = new Date().getHours() + new Date().getMinutes() / 60;
+  var v = h >= 18.5 ? 'Cierre' : 'Inicio';
+  document.querySelector('input[name=momento][value=' + v + ']').checked = true;
+  marcar();
+})();
+function marcar() {
+  document.querySelectorAll('.mom').forEach(function (m) { m.classList.toggle('on', m.querySelector('input').checked); });
+}
+document.querySelectorAll('input[name=momento]').forEach(function (r) { r.addEventListener('change', marcar); });
+$('dni').addEventListener('input', function (e) {
+  e.target.value = e.target.value.replace(/\D/g, '');
+  if (e.target.value.length === 8) {
+    $('ayudaDni').className = 'ayuda'; $('ayudaDni').textContent = 'Buscando...';
+    llamar('consultarDni', [e.target.value]).then(function (r) {
+      if (r && r.ok) {
+        $('nombres').value = r.nombres; $('paterno').value = r.paterno; $('materno').value = r.materno;
+        $('ayudaDni').className = 'ayuda ok'; $('ayudaDni').textContent = 'Datos encontrados. Revísalos antes de registrar.';
+      } else { $('ayudaDni').className = 'ayuda'; $('ayudaDni').textContent = 'No encontramos tus datos. Escríbelos a mano.'; }
+    }).catch(function () { $('ayudaDni').textContent = 'Escribe tus datos a mano.'; });
+  }
+});
+$('f').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var m = document.querySelector('input[name=momento]:checked');
+  var d = { dni: $('dni').value.trim(), nombres: $('nombres').value.trim(), paterno: $('paterno').value.trim(), materno: $('materno').value.trim(), momento: m ? m.value : '' };
+  if (!/^\d{8}$/.test(d.dni)) { $('err').textContent = 'El DNI debe tener 8 dígitos.'; return; }
+  if (!d.nombres || !d.paterno) { $('err').textContent = 'Completa tus nombres y apellidos.'; return; }
+  $('err').textContent = ''; $('btn').disabled = true; $('btn').textContent = 'Registrando...';
+  llamar('registrarAsistencia', [d]).then(function (r) {
+    if (!r || !r.ok) throw new Error(r && r.mensaje || 'No se pudo registrar.');
+    $('f').style.display = 'none'; $('exito').style.display = 'block';
+    $('msj').innerHTML = (r.repetido ? 'Tu asistencia ya estaba registrada.<br>' : '') + '<b>' + r.nombre + '</b><br>' + r.sesion + ' · ' + r.momento;
+  }).catch(function (er) {
+    $('err').textContent = er.message || 'No se pudo registrar. Inténtalo de nuevo.';
+    $('btn').disabled = false; $('btn').textContent = 'Registrar asistencia';
+  });
+});
+</script>
+</body>
+</html>
