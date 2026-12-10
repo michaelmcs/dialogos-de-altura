@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<style>
+  :root { --teal:#2E7A7A; --teal2:#3E9C9C; --dark:#124E56; --orange:#E58A32; --light:#EEF6F6; --ink:#1F2937; --gray:#4B5563; --line:#D6E8E8; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:'Poppins',Arial,sans-serif; color:var(--ink); background:#fff; }
+  a { color:inherit; }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 20px; }
+
+  /* Navegación */
+  nav { position:sticky; top:0; z-index:20; background:rgba(255,255,255,.95); backdrop-filter:blur(6px); border-bottom:1px solid var(--line); }
+  nav .wrap { display:flex; align-items:center; justify-content:space-between; height:66px; }
+  .logos { display:flex; align-items:center; gap:14px; }
+  .logos img { height:44px; }
+  .logos .sep { width:1px; height:34px; background:var(--line); }
+  .menu { display:flex; gap:22px; font-size:14px; font-weight:500; }
+  .menu a { text-decoration:none; color:var(--gray); }
+  .menu a:hover { color:var(--teal); }
+  .menu .cta { background:var(--teal); color:#fff; padding:8px 16px; border-radius:20px; }
+  .menu .cta:hover { color:#fff; background:var(--dark); }
+
+  /* Portada */
+  .hero { position:relative; background:linear-gradient(180deg,#E2EFEE 0%,#CFE4E3 100%); overflow:hidden; }
+  .hero .wrap { position:relative; z-index:2; padding-top:56px; padding-bottom:30px; text-align:center; }
+  .kicker { color:var(--teal); font-weight:800; font-size:clamp(15px,2.4vw,22px); letter-spacing:.5px; text-transform:uppercase; }
+  .badge { display:inline-block; margin:12px 0 10px; background:var(--teal); color:#fff; font-weight:800; font-size:clamp(24px,4.8vw,44px); padding:6px 22px; border-radius:8px; }
+  .lema { font-size:clamp(17px,2.6vw,24px); font-weight:300; color:var(--ink); margin:0 0 26px; }
+  .info { display:inline-flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-bottom:26px; }
+  .chip { background:#fff; border:1px solid var(--line); border-radius:30px; padding:8px 16px; font-size:14px; font-weight:500; color:var(--gray); }
+  .chip b { color:var(--teal); }
+  .chip { display:inline-flex; align-items:center; gap:8px; box-shadow:0 2px 8px rgba(18,78,86,.06); }
+  .chip i { color:var(--orange); font-size:15px; }
+  .chip .ico { width:18px; height:18px; }
+  /* Franja de instituciones */
+  .aliados { background:#fff; border-bottom:1px solid var(--line); padding:22px 0; }
+  .aliados .wrap { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:18px 44px; }
+  .aliados small { width:100%; text-align:center; font-size:11px; letter-spacing:2px; color:var(--gray); font-weight:600; }
+  .aliados img { height:54px; filter:grayscale(.15); transition:transform .2s; }
+  .aliados img:hover { transform:scale(1.08); }
+  /* Juego */
+  .juego { background:linear-gradient(160deg,#124E56,#2E7A7A); color:#fff; }
+  .juego h2, .juego .sub { color:#fff; }
+  .arena-grid { display:grid; grid-template-columns:1fr 300px; gap:20px; align-items:start; }
+  .arena-box { background:#fff; color:var(--ink); border-radius:18px; padding:22px 22px 26px; box-shadow:0 14px 34px rgba(0,0,0,.25); }
+  .arena-top { display:flex; justify-content:space-between; gap:10px; font-size:14px; color:var(--gray); margin-bottom:8px; }
+  .arena-top i { color:var(--orange); }
+  .arena-top b { color:var(--teal); font-size:18px; }
+  #gRacha { color:var(--orange); font-weight:700; }
+  .arena-q { font-size:19px; font-weight:700; color:var(--dark); min-height:58px; margin:6px 0 12px; }
+  .arena-tiempo { height:8px; background:#E5E7EB; border-radius:8px; overflow:hidden; margin-bottom:10px; }
+  .arena-tiempo div { height:100%; width:100%; background:linear-gradient(90deg,#16A34A,#E58A32,#DC2626); transform-origin:left; }
+  .arena { position:relative; height:500px; border-radius:14px; overflow:hidden; background:linear-gradient(180deg,#BFE3F2 0%,#E7F4F8 60%,#CFE4E3 100%); cursor:crosshair; }
+  .arena::after { content:''; position:absolute; left:0; right:0; bottom:0; height:60px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'%3E%3Cpath d='M0 40 L60 10 L120 35 L190 5 L260 38 L330 12 L400 34 L400 60 L0 60Z' fill='%235E9E9E'/%3E%3C/svg%3E") bottom/100% 100% no-repeat; pointer-events:none; }
+  .globo-r { position:absolute; width:130px; height:148px; cursor:crosshair; user-select:none; }
+  .globo-r .cuerpo { width:130px; height:130px; border-radius:50% 50% 48% 48%; display:flex; align-items:center; justify-content:center; text-align:center; padding:12px; color:#fff; font-weight:700; font-size:13px; line-height:1.2; box-shadow:inset -10px -14px 0 rgba(0,0,0,.12), inset 10px 10px 0 rgba(255,255,255,.18); }
+  .globo-r .hilo { width:2px; height:18px; background:#6B7280; margin:0 auto; }
+  .globo-r.pum .cuerpo { animation:pum .35s forwards; }
+  .globo-r.mal .cuerpo { animation:sacude .4s; background:#DC2626 !important; }
+  @keyframes pum { to { transform:scale(1.6); opacity:0; } }
+  @keyframes sacude { 25% { transform:translateX(-8px); } 75% { transform:translateX(8px); } }
+  .puntaje-flot { position:absolute; font-weight:800; font-size:22px; pointer-events:none; animation:sube 1s forwards; }
+  @keyframes sube { to { transform:translateY(-60px); opacity:0; } }
+  .arena-inicio, .arena-fin { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:20px; background:rgba(255,255,255,.88); z-index:5; cursor:default; }
+  .arena-inicio .btn, .arena-fin .btn { display:inline-flex; align-items:center; gap:8px; white-space:nowrap; }
+  .arena-inicio i { font-size:56px; color:var(--orange); margin-bottom:10px; }
+  .arena-inicio p, .arena-fin p { max-width:420px; color:var(--gray); }
+  .arena-fin b { font-size:48px; color:var(--teal); }
+  .arena-fin input { padding:11px 12px; border:1.5px solid #D1D5DB; border-radius:10px; font-family:inherit; font-size:15px; width:220px; margin:6px 0 10px; }
+  .ranking { background:#fff; color:var(--ink); border-radius:18px; padding:18px; box-shadow:0 14px 34px rgba(0,0,0,.25); }
+  .ranking h3 { margin:0 0 10px; color:var(--dark); }
+  .ranking h3 i { color:#EAB308; }
+  .ranking ol { list-style:none; padding:0; margin:0; }
+  .ranking li { display:flex; justify-content:space-between; gap:8px; padding:9px 10px; border-radius:10px; font-size:14px; }
+  .ranking li:nth-child(odd) { background:#F3F8F8; }
+  .ranking li .pos { width:26px; font-weight:800; color:var(--teal); }
+  .ranking li .nom { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ranking li.yo { background:#FDF1E6; outline:2px solid var(--orange); }
+  .ranking li.vacio { color:var(--gray); justify-content:center; }
+  .rank-nota { font-size:12px; color:var(--gray); margin:10px 0 0; }
+  @media (max-width:820px) { .arena-grid { grid-template-columns:1fr; } .arena { height:360px; } .globo-r, .globo-r .cuerpo { width:100px; } .globo-r .cuerpo { height:100px; font-size:12px; } }
+  /* Mi Huella */
+  .huella { background:#F2F8F8; text-align:center; }
+  .mano { font-size:44px; color:var(--orange); display:inline-block; animation:apuntar 1s ease-in-out infinite; }
+  @keyframes apuntar { 0%,100% { transform:translateY(0); } 50% { transform:translateY(12px); } }
+  .huella-tabs { display:flex; justify-content:center; gap:10px; margin:16px 0; flex-wrap:wrap; }
+  .huella-tabs button { border:2px solid var(--teal); background:#fff; color:var(--teal); font-family:inherit; font-weight:700; font-size:15px; padding:12px 20px; border-radius:30px; cursor:pointer; }
+  .huella-tabs button.on { background:var(--teal); color:#fff; }
+  .huella-marco { max-width:960px; margin:0 auto; border-radius:18px; overflow:hidden; box-shadow:0 14px 34px rgba(18,78,86,.18); background:#fff; }
+  .huella-marco iframe { width:100%; height:1020px; border:0; display:block; }
+  @media (max-width:820px) { .huella-marco iframe { height:1100px; } }
+  .huella-cred { font-size:12px; color:var(--gray); margin-top:10px; }
+  /* Mascota */
+  .mascota { position:fixed; left:14px; bottom:12px; z-index:40; width:110px; pointer-events:none; }
+  .mascota .gira { transition:transform .2s; }
+  .mascota.salta svg { animation:salto .5s ease-out; }
+  @keyframes salto { 0% { transform:translateY(0); } 40% { transform:translateY(-50px); } 100% { transform:translateY(0); } }
+  .mascota svg { width:110px; height:auto; animation:flotar 2.4s ease-in-out infinite; display:block; }
+  .mascota.camina .pata { animation:paso .35s ease-in-out infinite alternate; }
+  .mascota .pata { transform-origin:top center; transform-box:fill-box; }
+  .mascota .pata.b { animation-delay:.17s !important; }
+  @keyframes flotar { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
+  @keyframes paso { from { transform:rotate(-12deg); } to { transform:rotate(12deg); } }
+  .globo { position:fixed; left:118px; bottom:96px; z-index:40; max-width:220px; background:#fff; color:var(--ink); border:2px solid var(--teal); border-radius:14px; padding:10px 12px; font-size:13px; line-height:1.35; box-shadow:0 8px 20px rgba(0,0,0,.12); transition:opacity .3s; }
+  .globo.izq::after { left:auto; right:-9px; border-right:8px solid transparent; border-left:8px solid var(--teal); }
+  .globo::after { content:''; position:absolute; left:-9px; bottom:14px; border:8px solid transparent; border-right-color:var(--teal); border-left:0; }
+  .globo button { position:absolute; top:2px; right:6px; border:0; background:none; color:var(--gray); cursor:pointer; font-size:14px; }
+  @media (max-width:820px) { .mascota { width:78px; } .mascota svg { width:78px; } .globo { left:86px; bottom:70px; max-width:170px; font-size:12px; } .huella-marco iframe { height:1100px; } }
+  /* Lectura tipo libro */
+  .lectura { background:linear-gradient(180deg,#F4F9F9,#E3EFEE); }
+  .libro-wrap { display:flex; flex-direction:column; align-items:center; gap:16px; }
+  .libro-mesa { width:100%; max-width:940px; padding:22px; border-radius:18px; background:radial-gradient(circle at 50% 40%,#FFFFFF,#DCEAE9); box-shadow:0 18px 40px rgba(18,78,86,.18); }
+  #libro { margin:0 auto; }
+  .pg { background:#FFFDF7; color:var(--ink); border:1px solid #BFD6D5; overflow:hidden; }
+  .pg.izq { background:linear-gradient(to left,rgba(0,0,0,.16) 0,rgba(0,0,0,0) 7%),#FFFDF7; }
+  .pg.der { background:linear-gradient(to right,rgba(0,0,0,.16) 0,rgba(0,0,0,0) 7%),#FFFDF7; }
+  .pg-in { position:absolute; inset:0; display:flex; flex-direction:column; }
+  .pg-cab { display:flex; align-items:center; gap:8px; background:linear-gradient(90deg,#124E56,#2E7A7A); color:#fff; padding:7px 14px; font-size:9px; letter-spacing:1px; font-weight:700; border-bottom:3px solid var(--orange); }
+  .pg-cab img { height:22px; background:#fff; border-radius:4px; padding:1px 3px; }
+  .pg-cab span:last-child { margin-left:auto; opacity:.85; }
+  .pg-cuerpo { flex:1; padding:14px 20px 6px; overflow:hidden; }
+  .pg-pie { display:flex; align-items:center; gap:8px; padding:0 14px 10px; font-size:9.5px; color:#6B7280; }
+  .pg.der .pg-pie { flex-direction:row-reverse; }
+  .pg-pie .hex { width:30px; height:27px; background:var(--teal); color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%); font-size:11px; }
+  .pg-pie .linea { flex:1; height:3px; border-radius:3px; background:linear-gradient(90deg,var(--orange),#F2C94C); }
+  .cinta { position:relative; display:inline-block; background:var(--teal); color:#fff !important; font-size:16px !important; font-weight:800; padding:6px 26px 6px 14px; margin:0 0 12px -20px !important; border-left:5px solid var(--orange); clip-path:polygon(0 0,100% 0,93% 50%,100% 100%,0 100%); }
+  .pg p, .pg li, .pg dd { font-size:12px; line-height:1.5; color:#374151; margin:0 0 6px; }
+  .pg .lead { font-size:14px !important; font-weight:600; color:var(--dark) !important; }
+  .pg .dato { font-size:30px; font-weight:800; color:var(--teal); line-height:1; margin:4px 0 6px; }
+  .pg-foto { margin:0 0 8px; }
+  .pg-foto img { width:100%; height:140px; object-fit:cover; border-radius:6px; display:block; border:3px solid #fff; box-shadow:0 3px 10px rgba(0,0,0,.12); }
+  .pg-foto figcaption { font-size:9px; color:#6B7280; margin-top:3px; }
+  .pg-caja { background:#EEF6F6; border-left:4px solid var(--teal); border-radius:6px; padding:10px 12px; margin:6px 0 10px; }
+  .pg-logo { height:46px; display:block; margin-bottom:8px; }
+  .pg-nota { font-size:10.5px !important; color:#6B7280 !important; text-align:center; }
+  .pg-preg { padding-left:18px; margin:4px 0; }
+  .autor-card { display:flex; gap:12px; align-items:center; margin-bottom:10px; background:#EEF6F6; border-left:4px solid var(--orange); border-radius:8px; padding:8px; }
+  .autor-card img { width:84px; height:96px; object-fit:cover; object-position:top; border-radius:6px; background:linear-gradient(160deg,#CFE4E3,#2E7A7A); flex-shrink:0; }
+  .autor-card b { display:block; color:var(--dark); font-size:13.5px; }
+  .autor-card span { font-size:11.5px; color:var(--teal); font-weight:700; }
+  .foto-pres { float:right; width:112px; height:132px; object-fit:cover; object-position:center top; border-radius:8px; margin:0 0 8px 12px; border:3px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,.18); }
+  .pg .firma { text-align:right; font-size:11px; margin-top:10px; clear:both; }
+  .caja-borde { position:relative; border:2px solid var(--dark); border-radius:6px; padding:18px 12px 8px; margin:16px 0 14px; }
+  .cinta-tab { position:absolute; top:-15px; left:14px; background:var(--teal); color:#fff; font-weight:800; font-style:italic; font-size:16px; padding:3px 16px; border-bottom:3px solid var(--orange); }
+  .cinta-tab.der { left:auto; right:14px; }
+  .pg .mv { font-size:12px; line-height:1.55; text-align:justify; }
+  .fac { margin-bottom:6px; border-left:3px solid var(--orange); padding-left:8px; }
+  .fac b { color:var(--dark); font-size:11px; display:block; }
+  .pg .fac p { font-size:9.8px; margin:0; line-height:1.35; color:#4B5563; }
+  .agenda-mini p { border-bottom:1px dashed #D6E8E8; padding:4px 0; margin:0; }
+  .agenda-mini b { color:var(--teal); display:inline-block; width:62px; }
+  .cifras { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .cifra { background:#EEF6F6; border-radius:8px; padding:10px 8px; text-align:center; border-top:3px solid var(--teal); }
+  .cifra b { display:block; font-size:20px; color:var(--teal); font-weight:800; }
+  .cifra span { font-size:10px; color:#4B5563; line-height:1.25; display:block; }
+  .glos dt { font-weight:700; color:var(--teal); font-size:13px; margin-top:8px; }
+  .glos dd { margin:2px 0 0; }
+  .pg.tapa { background:linear-gradient(160deg,#124E56,#2E7A7A); color:#fff; border:0; display:flex; flex-direction:column; justify-content:center; text-align:center; }
+  .tapa-img { position:absolute; inset:0; background-size:cover; background-position:center; opacity:.3; }
+  .tapa-txt { position:relative; padding:28px; }
+  .tapa-logo { height:56px; background:#fff; border-radius:8px; padding:4px 8px; margin-bottom:14px; }
+  .pg.tapa p, .pg.tapa h4 { color:#fff; }
+  .tapa-sup { font-size:10.5px !important; letter-spacing:1.5px; }
+  .tapa-marca { font-size:20px !important; font-weight:800; letter-spacing:1px; margin:4px 0 !important; }
+  .tapa-tit { font-size:30px !important; margin:14px 0 !important; line-height:1.15; }
+  .tapa-dat { margin-top:18px !important; font-size:12px !important; opacity:.9; }
+  .pg.tapa .eti { display:inline-block; background:var(--orange); color:#fff; border-radius:20px; padding:4px 12px; font-size:11px; font-weight:700; margin-bottom:10px; }
+  .pg .fuentes { padding-left:16px; margin:4px 0; }
+  .pg .fuentes li { font-size:10.2px; line-height:1.4; margin-bottom:5px; }
+  .barras { background:#EEF6F6; border-radius:8px; padding:8px 10px 6px; margin:6px 0 8px; }
+  .pg .bar-tit { font-size:11px !important; font-weight:700; color:var(--dark) !important; margin:0 0 6px !important; }
+  .bfila { display:grid; grid-template-columns:92px 1fr 64px; align-items:center; gap:6px; margin-bottom:5px; }
+  .bar-et { font-size:10px; color:#374151; }
+  .bar-pista { height:11px; background:#D6E8E8; border-radius:6px; overflow:hidden; }
+  .bar-relleno { display:block; height:100%; border-radius:6px; background:linear-gradient(90deg,var(--teal),#3FA3A3); }
+  .bfila:first-of-type .bar-relleno { background:linear-gradient(90deg,var(--orange),#F2C94C); }
+  .bfila b { font-size:10.5px; color:var(--teal); text-align:right; white-space:nowrap; }
+  .pg .bar-fuente { font-size:9px !important; color:#6B7280 !important; margin:4px 0 0 !important; text-align:right; }
+  .fases { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:6px 0 8px; }
+  .fase { border-radius:8px; padding:8px 10px; color:#fff; }
+  .fase.calida { background:linear-gradient(160deg,#E07A2E,#F2A65A); }
+  .fase.fria { background:linear-gradient(160deg,#1F5F8B,#3C8DBC); }
+  .fase b { display:block; font-size:12px; margin-bottom:3px; }
+  .pg .fase p { color:#fff; font-size:10.5px; line-height:1.4; margin:0; }
+  .cifras.dos { margin:6px 0 8px; }
+  .notas { border:2px dashed #BFD6D5; border-radius:8px; padding:8px 12px 4px; margin-top:8px; }
+  .notas b { color:var(--teal); font-size:12px; }
+  .notas i { display:block; height:24px; border-bottom:1px solid #CFE0E0; }
+  .pg-foto.baja img { height:118px; }
+  .tapa-img { opacity:.55 !important; }
+  .tapa-velo { position:absolute; inset:0; background:linear-gradient(180deg,rgba(18,78,86,.92) 0%,rgba(18,78,86,.55) 45%,rgba(18,78,86,.95) 100%); }
+  .tapa-logos { display:inline-flex; align-items:center; gap:10px; background:#fff; border-radius:12px; padding:6px 12px; margin-bottom:16px; box-shadow:0 6px 16px rgba(0,0,0,.25); }
+  .tapa-logos img { height:44px; display:block; }
+  .tapa-logos .sep { width:1px; height:34px; background:#D1D5DB; }
+  .tapa-raya { width:70px; height:4px; border-radius:4px; background:linear-gradient(90deg,var(--orange),#F2C94C); margin:10px auto; }
+  .pg.tapa .tapa-chip { display:inline-block; border:1.5px solid rgba(255,255,255,.7); border-radius:20px; padding:5px 14px; font-size:11.5px !important; margin-top:14px !important; }
+  .tapa-final { display:flex; flex-direction:column; justify-content:flex-start; height:100%; padding-top:34px !important; }
+  .tapa-img.nitida { opacity:1 !important; background-position:center bottom; }
+  .tapa-velo.final { background:linear-gradient(180deg,rgba(18,78,86,.97) 0%,rgba(18,78,86,.93) 58%,rgba(18,78,86,.35) 80%,rgba(18,78,86,.05) 100%); }
+  .pg.tapa .tapa-org { font-size:15px !important; font-weight:700; line-height:1.4; }
+  .tapa-web { display:inline-block; background:var(--orange); color:#fff; border-radius:20px; padding:6px 14px; font-size:11.5px; font-weight:700; margin-top:10px; }
+  .tapa-cred { position:absolute; left:0; right:0; bottom:8px; font-size:8.5px !important; opacity:.75; margin:0 !important; }
+  .libro-ctrl { display:flex; align-items:center; gap:14px; }
+  .libro-ctrl button { border:0; background:var(--teal); color:#fff; width:42px; height:42px; border-radius:50%; cursor:pointer; font-size:16px; box-shadow:0 6px 14px rgba(18,78,86,.25); }
+  .libro-ctrl span { font-size:13px; color:var(--gray); min-width:90px; text-align:center; white-space:nowrap; }
+  #libro.sinflip .pg { position:relative; min-height:520px; border-radius:8px; }
+  #libro.sinflip { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px; max-width:1040px; }
+  .btns { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; }
+  .btn { display:inline-block; text-decoration:none; font-weight:700; padding:14px 26px; border-radius:12px; font-size:15px; border:0; cursor:pointer; font-family:inherit; }
+  .btn.o { background:var(--orange); color:#fff; box-shadow:0 8px 20px rgba(229,138,50,.3); }
+  .btn.w { background:#25D366; color:#fff; }
+  .btn.m { background:#1A73E8; color:#fff; }
+  .btn.a { background:#fff; color:var(--teal); border:2px solid var(--teal); }
+  .tag.hecha { background:#E5E7EB; color:#4B5563; }
+  .tag.hoy { background:#FDE2E2; color:#B91C1C; }
+  .btn.g { background:#fff; color:var(--teal); border:2px solid var(--teal); }
+  .count { margin:30px auto 0; display:inline-flex; gap:10px; align-items:center; background:#fff; border-radius:16px; padding:12px 18px; box-shadow:0 8px 24px rgba(18,78,86,.1); }
+  .count small { font-size:12px; color:var(--gray); display:block; text-align:left; max-width:170px; line-height:1.3; }
+  .cbox { text-align:center; min-width:54px; }
+  .cbox b { display:block; font-size:24px; color:var(--teal); line-height:1; }
+  .cbox span { font-size:11px; color:var(--gray); }
+  .art { display:block; width:100%; height:clamp(190px,30vw,360px); margin-top:30px; }
+  .foto { position:relative; background:#2E7A7A url('https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Vista_de_Puno_y_el_Titicaca%2C_Per%C3%BA%2C_2015-08-01%2C_DD_53-54_PAN.JPG/1920px-Vista_de_Puno_y_el_Titicaca%2C_Per%C3%BA%2C_2015-08-01%2C_DD_53-54_PAN.JPG') center 55% / cover no-repeat; }
+  .foto::before { content:''; position:absolute; inset:0; background:linear-gradient(180deg,#CFE4E3 0%,rgba(207,228,227,0) 22%); }
+  .credito { position:absolute; right:10px; bottom:8px; font-size:10px; color:#fff; background:rgba(0,0,0,.4); padding:2px 8px; border-radius:6px; }
+
+  section { padding:64px 0; scroll-margin-top:70px; }
+  h2 { font-size:clamp(24px,3.6vw,32px); color:var(--dark); margin:0 0 6px; }
+  .sub { color:var(--gray); margin:0 0 30px; }
+  .bar { width:56px; height:4px; background:var(--orange); border-radius:4px; margin-bottom:14px; }
+
+  /* Sobre */
+  .about { display:grid; grid-template-columns:1.2fr 1fr; gap:34px; align-items:center; }
+  .about p { line-height:1.7; color:var(--gray); margin:0 0 12px; }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .stat { background:var(--light); border-radius:16px; padding:18px; }
+  .stat b { font-size:30px; color:var(--teal); display:block; line-height:1.1; }
+  .stat span { font-size:13px; color:var(--gray); }
+
+  /* Programa */
+  .prog { background:var(--light); }
+  .ses { display:grid; grid-template-columns:150px 1fr; gap:22px; background:#fff; border-radius:18px; padding:22px; margin-bottom:16px; box-shadow:0 6px 18px rgba(18,78,86,.06); align-items:center; }
+  .num { text-align:center; }
+  .num b { font-size:64px; font-weight:800; line-height:.9; background:linear-gradient(180deg,#9FD3D6,#2E7A7A); -webkit-background-clip:text; background-clip:text; color:transparent; display:block; }
+  .num span { font-size:14px; color:var(--gray); }
+  .num span strong { display:block; color:var(--ink); font-size:16px; }
+  .tema { background:var(--teal); color:#fff; border-radius:12px; padding:12px 16px; font-size:17px; font-weight:500; margin-bottom:12px; }
+  .det { display:flex; flex-wrap:wrap; gap:8px 18px; font-size:14px; color:var(--gray); }
+  .det b { color:var(--ink); }
+  .tag { display:inline-block; font-size:12px; font-weight:600; border-radius:20px; padding:3px 10px; background:#FDF1E6; color:#B4621A; margin-bottom:8px; }
+
+  /* Formato */
+  .timeline { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; }
+  .step { border-top:4px solid var(--teal); background:#fff; border-radius:0 0 12px 12px; padding:12px; box-shadow:0 4px 12px rgba(0,0,0,.05); }
+  .step.o { border-color:var(--orange); }
+  .step small { color:var(--teal); font-weight:700; font-size:13px; }
+  .step b { display:block; font-size:14px; margin:4px 0; }
+  .step span { font-size:12px; color:var(--gray); }
+
+  /* Inscripción */
+  .reg { background:linear-gradient(180deg,var(--dark),var(--teal)); }
+  .reg h2, .reg .sub { color:#fff; }
+  .card { max-width:760px; margin:0 auto; background:#fff; border-radius:18px; box-shadow:0 14px 34px rgba(0,0,0,.18); padding:26px; }
+  .card h3 { font-size:15px; color:var(--dark); margin:18px 0 10px; border-left:4px solid var(--orange); padding-left:8px; }
+  .card h3:first-child { margin-top:0; }
+  .sesbox { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .sb { border:2px solid var(--line); border-radius:12px; padding:10px 12px; cursor:pointer; position:relative; font-size:13px; }
+  .sb input { position:absolute; top:10px; right:10px; width:18px; height:18px; accent-color:var(--teal); }
+  .sb b { color:var(--teal); display:block; }
+  .sb span { display:block; padding-right:20px; line-height:1.35; color:var(--gray); }
+  .sb.on { border-color:var(--teal); background:var(--light); }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .f { margin-bottom:12px; }
+  label.l { font-size:13px; font-weight:600; display:block; margin-bottom:4px; }
+  .card input[type=text], .card input[type=email], .card input[type=tel], .card select { width:100%; padding:11px 12px; border:1.5px solid #D1D5DB; border-radius:10px; font-family:inherit; font-size:14px; background:#fff; }
+  .card input:focus, .card select:focus { outline:none; border-color:var(--teal); box-shadow:0 0 0 3px rgba(46,122,122,.15); }
+  .tipos { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+  .tipo { border:1.5px solid #D1D5DB; border-radius:10px; padding:11px; text-align:center; font-size:13px; cursor:pointer; font-weight:500; }
+  .tipo.on { border-color:var(--teal); background:var(--teal); color:#fff; }
+  .tipo input { display:none; }
+  .check { display:flex; gap:8px; align-items:flex-start; font-size:13px; margin-bottom:10px; cursor:pointer; }
+  .check input { margin-top:3px; accent-color:var(--teal); }
+  .aviso { background:var(--light); border-radius:10px; padding:10px 12px; font-size:12px; line-height:1.5; margin-bottom:10px; color:var(--gray); }
+  .hide { display:none !important; }
+  .select2-container--default .select2-selection--single { height:44px; border:1.5px solid #D1D5DB; border-radius:10px; }
+  .select2-container--default .select2-selection--single .select2-selection__rendered { line-height:41px; padding-left:12px; font-size:14px; color:var(--ink); }
+  .select2-container--default .select2-selection--single .select2-selection__placeholder { color:#9CA3AF; }
+  .select2-container--default .select2-selection--single .select2-selection__arrow { height:42px; right:6px; }
+  .select2-container--default.select2-container--open .select2-selection--single { border-color:var(--teal); }
+  .select2-dropdown { border:1.5px solid var(--teal); border-radius:10px; overflow:hidden; font-family:'Poppins',Arial,sans-serif; font-size:13px; }
+  .select2-search--dropdown .select2-search__field { border:1.5px solid #D1D5DB; border-radius:8px; padding:8px; font-family:inherit; }
+  .select2-results__group { color:var(--dark); font-weight:700; }
+  .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable { background:var(--teal); }
+  .dni-estado { display:block; font-size:12px; margin-top:4px; min-height:16px; color:var(--gray); }
+  .err { color:#B91C1C; font-size:13px; min-height:18px; margin:6px 0; }
+  .card .send { width:100%; padding:15px; border:0; border-radius:12px; background:var(--orange); color:#fff; font-family:inherit; font-size:16px; font-weight:700; cursor:pointer; }
+  .card .send:disabled { opacity:.6; cursor:wait; }
+  .ok { text-align:center; }
+  .ok .code { font-size:30px; font-weight:800; color:var(--teal); margin:10px 0; letter-spacing:1px; }
+
+  /* Afiches */
+  .posters { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .posters img { width:100%; border-radius:14px; box-shadow:0 10px 26px rgba(0,0,0,.12); }
+
+  /* Preguntas */
+  details { border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:10px; background:#fff; }
+  summary { font-weight:600; cursor:pointer; color:var(--dark); }
+  details p { color:var(--gray); line-height:1.6; margin:10px 0 0; font-size:14px; }
+
+  footer { background:var(--dark); color:#CFE5E5; padding:30px 0; font-size:13px; }
+  footer .wrap { display:flex; flex-wrap:wrap; justify-content:space-between; gap:14px; align-items:center; }
+  footer b { color:#fff; }
+  .wa-float { position:fixed; right:18px; bottom:18px; z-index:30; background:#25D366; color:#fff; width:56px; height:56px; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 20px rgba(0,0,0,.25); }
+
+  .menu-btn { display:none; border:0; background:none; font-size:24px; color:var(--teal); cursor:pointer; padding:4px 8px; }
+  @media (max-width:820px) {
+    .menu-btn { display:block; }
+    .menu.abierto { position:absolute; top:66px; left:0; right:0; background:#fff; flex-direction:column; gap:0; box-shadow:0 10px 20px rgba(0,0,0,.12); padding:6px 0; }
+    .menu.abierto a:not(.cta) { display:block !important; padding:12px 22px; border-bottom:1px solid var(--line); }
+    .menu.abierto .cta { margin:10px 22px; text-align:center; }
+    .globo { transition:opacity .4s; }
+    .globo.oculto { opacity:0; pointer-events:none; }
+    .menu a:not(.cta) { display:none; }
+    .about, .posters { grid-template-columns:1fr; }
+    .timeline { grid-template-columns:1fr 1fr; }
+    .ses { grid-template-columns:1fr; text-align:center; }
+    .det { justify-content:center; }
+    .sesbox, .tipos, .row { grid-template-columns:1fr; }
+    .logos img { height:36px; }
+  }
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <div class="logos"><img src="data:image/png;base64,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" alt="Universidad Nacional del Altiplano"><span class="sep"></span><img src="data:image/png;base64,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" alt="Vicerrectorado Académico"></div>
+  <div style="display:flex;align-items:center;gap:6px;order:3"><button class="menu-btn" id="menuBtn" aria-label="Abrir menú"><i class="fa-solid fa-bars"></i></button></div><div class="menu" id="menu"><a href="#ciclo">El ciclo</a><a href="#agenda">Programa</a><a href="#lectura">Lectura</a><a href="#juego">Juego</a><a href="#huella">Mi huella</a><a href="#preguntas">Preguntas</a><a class="cta" href="#inscripcion">Inscríbete</a></div>
+</div></nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">I Ciclo de Diálogo Académico Interdisciplinario</div>
+    <div class="badge">DIÁLOGOS DE ALTURA 2026</div>
+    <p class="lema">Puno y el Perú en debate desde la universidad</p>
+    <div class="info">
+      <span class="chip"><i class="fa-solid fa-calendar-days"></i><span><b>Jueves 3, 10 y 17</b> de diciembre</span></span>
+      <span class="chip"><i class="fa-regular fa-clock"></i><span><b>5:00 a 7:00 pm</b>, hora de Perú</span></span>
+      <span class="chip"><img class="ico" src="https://commons.wikimedia.org/wiki/Special:FilePath/Google_Meet_icon_(2026).svg" alt="Google Meet"><span>Modalidad <b>virtual</b> por Google Meet</span></span>
+      <span class="chip"><i class="fa-solid fa-ticket"></i><span>Participación <b>gratuita</b></span></span>
+      <span class="chip"><i class="fa-solid fa-award"></i><span><b>Constancia</b> de participación</span></span>
+    </div>
+    <div class="btns">
+      <a class="btn o" href="#inscripcion">Inscríbete aquí</a>
+      <a class="btn w" href="https://chat.whatsapp.com/JqqHSKvkPkmKHKaqCZ9kJB" target="_blank" rel="noopener">Grupo de WhatsApp</a>
+      <a class="btn m" href="https://meet.google.com/rho-gyit-gme" target="_blank" rel="noopener">Ingresar a Google Meet</a>
+      <a class="btn a" href="https://vra-una.github.io/dialogos-de-altura/asistencia.html" target="_blank" rel="noopener">Registrar asistencia</a>
+    </div>
+    <div><div class="count" id="count">
+      <small id="countLbl">Próxima sesión</small>
+      <div class="cbox"><b id="cd">0</b><span>días</span></div>
+      <div class="cbox"><b id="ch">0</b><span>horas</span></div>
+      <div class="cbox"><b id="cm">0</b><span>min</span></div>
+    </div></div>
+  </div>
+  <div class="art foto" role="img" aria-label="Vista de la ciudad de Puno y el lago Titicaca"><span class="credito">Foto: Diego Delso, CC BY-SA 4.0, Wikimedia Commons</span></div>
+</header>
+
+<div class="aliados"><div class="wrap">
+  <small>ORGANIZAN Y PARTICIPAN</small>
+  <img class="al-una" alt="Universidad Nacional del Altiplano (UNA Puno)"><img class="al-vra" alt="Vicerrectorado Académico"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Logo_INDECI.png/330px-Logo_INDECI.png" alt="Instituto Nacional de Defensa Civil, INDECI">
+</div></div>
+
+<section id="ciclo"><div class="wrap about">
+  <div>
+    <div class="bar"></div>
+    <h2>Un espacio para pensar Puno desde la universidad</h2>
+    <p>Diálogos de Altura reúne a docentes de distintas escuelas profesionales de la Universidad Nacional del Altiplano (UNA Puno) con especialistas de otras instituciones para analizar, con evidencia y desde varias disciplinas, los desafíos actuales de la región y del país.</p>
+    <p>No es un ciclo de conferencias: cada encuentro combina una ponencia, un panel interdisciplinario y la participación de los asistentes, para construir propuestas aplicables a la docencia, la investigación y la responsabilidad social universitaria.</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>3</b><span>encuentros virtuales</span></div>
+    <div class="stat"><b>2 h</b><span>por sesión, de 5:00 a 7:00 pm</span></div>
+    <div class="stat"><b>3</b><span>panelistas por sesión, de distintas escuelas</span></div>
+    <div class="stat"><b>9</b><span>propuestas académicas priorizadas</span></div>
+  </div>
+</div></section>
+
+<section class="prog" id="agenda"><div class="wrap">
+  <div class="bar"></div>
+  <h2>Programa</h2>
+  <p class="sub">Todas las sesiones son los jueves de 5:00 a 7:00 pm, en Google Meet.</p>
+
+  <div class="ses">
+    <div class="num"><b>03</b><span>Jueves<strong>diciembre</strong></span></div>
+    <div>
+      <div class="tema">El Niño, sequía y heladas: ¿cómo preparamos a nuestros estudiantes frente al riesgo climático?</div>
+      <span class="tag hecha">Sesión realizada</span>
+      <div class="det"><span><b>Expositor:</b> CPC Joseph Jonathan Merma Ramos, especialista en gestión del riesgo de desastres, ex coordinador del Centro de Operaciones de Emergencia Regional (COER) del Gobierno Regional de Puno</span><span><b>Panel:</b> Dr. Harnold Segundo Portocarrero Prado, docente de la Universidad Nacional del Altiplano (UNA Puno)</span></div>
+    </div>
+  </div>
+  <div class="ses">
+    <div class="num"><b>10</b><span>Jueves<strong>diciembre</strong></span></div>
+    <div>
+      <div class="tema">Economía, minería informal y gobernanza: formar profesionales éticos para Puno</div>
+      <span class="tag">Ponente y panelistas confirmados</span>
+      <div class="det"><span><b>Ponente:</b> Ing. Romeli Morales Baca, especialista en Evaluación de Riesgos Geológicos</span><span><b>Panel:</b> Dr. Aníbal Sucari León y Dr. Fidel Huisa Mamani, Departamento Académico de Ingeniería de Minas de la Universidad Nacional del Altiplano (UNA Puno)</span></div>
+    </div>
+  </div>
+  <div class="ses">
+    <div class="num"><b>17</b><span>Jueves<strong>diciembre</strong></span></div>
+    <div>
+      <div class="tema">Universidad, interculturalidad e inteligencia artificial: educar desde el altiplano</div>
+      <div class="det"><span><b>Ponencia:</b> especialista en educación superior e innovación</span><span><b>Panel:</b> docentes especialistas en el tema</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="lectura" id="lectura"><div class="wrap">
+  <div class="bar"></div>
+  <h2>Lectura previa: sesión 1</h2>
+  <p class="sub">Hojea este cuadernillo antes del jueves 3 de diciembre. Arrastra la esquina de la página o usa las flechas.</p>
+  <div class="libro-wrap">
+    <div class="libro-mesa"><div id="libro">
+<div class="pg tapa"><div class="tapa-img" style="background-image:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Drought_in_Lake_Titicaca%2C_South_America_%28Copernicus_2023-12-12%29.jpg/960px-Drought_in_Lake_Titicaca%2C_South_America_%28Copernicus_2023-12-12%29.jpg')"></div><div class="tapa-velo"></div><div class="tapa-txt"><div class="tapa-logos"><img class="mini-una" alt="Universidad Nacional del Altiplano (UNA Puno)"><span class="sep"></span><img class="mini-vra" alt="Vicerrectorado Académico"></div><br><span class="eti">LECTURA PREVIA · SESIÓN 1</span><p class="tapa-sup">I CICLO DE DIÁLOGO ACADÉMICO INTERDISCIPLINARIO</p><p class="tapa-marca">DIÁLOGOS DE ALTURA 2026</p><div class="tapa-raya"></div><h4 class="tapa-tit">El Niño, sequía y heladas</h4><p>¿Cómo preparamos a nuestros estudiantes frente al riesgo climático?</p><p class="tapa-chip">Jueves 3 de diciembre · 5:00 pm · Google Meet</p></div></div>
+<div class="pg izq"><div class="pg-in"><div class="pg-cab"><img class="mini-una" alt=""><span>UNIVERSIDAD NACIONAL DEL ALTIPLANO</span><span>DIÁLOGOS DE ALTURA 2026</span></div><div class="pg-cuerpo"><h4 class="cinta">Autoridades universitarias</h4><div class="autor-card"><img src="https://vra.unap.edu.pe/storage/autoridades/sICp7cykJgaobKvEZwbb5SdlKgUwDasLfC862at9.png" alt="Dr. Dante Atilio Salas Ávila" loading="lazy"><div><b>Dr. Dante Atilio Salas Ávila</b><span>Rector</span></div></div><div class="autor-card"><img src="https://vra.unap.edu.pe/storage/autoridades/CJU3Ddo3fSM2idt9tLVNDDQVEBlehOCSDX8AiwSk.png" alt="Dr. Javier Mamani Paredes" loading="lazy"><div><b>Dr. Javier Mamani Paredes</b><span>Vicerrector Académico</span></div></div><div class="autor-card"><img src="https://vra.unap.edu.pe/storage/autoridades/azlD5a7wl0ChlTyqo1HaRQOPOUBAJz5B7PA6dqUp.png" alt="Dr. Emilio Flores Mamani" loading="lazy"><div><b>Dr. Emilio Flores Mamani</b><span>Vicerrector de Investigación</span></div></div><p class="pg-nota">Universidad Nacional del Altiplano (UNA Puno)</p></div><div class="pg-pie"><span class="hex">2</span><span class="linea"></span><span>Sesión 1 · Lectura previa</span></div></div></div>
+<div class="pg der"><div class="pg-in"><div class="pg-cab"><img class="mini-una" alt=""><span>UNIVERSIDAD NACIONAL DEL ALTIPLANO</span><span>DIÁLOGOS DE ALTURA 2026</span></div><div class="pg-cuerpo"><h4 class="cinta">Presentación</h4><img class="foto-pres" src="https://wsrv.nl/?url=inicial.unap.edu.pe/sites/inicial.dev.unap.edu.pe/files/2025-12/eliana_0.JPG&amp;w=336&amp;h=396&amp;fit=cover&amp;a=top&amp;q=90" alt="Dra. Eliana Mazuelos Chávez"><p>Diálogos de Altura nace con un propósito claro: que la universidad piense, con evidencia y desde varias disciplinas, los problemas que viven Puno y el Perú. Desde la Dirección de Gestión Académica del Vicerrectorado Académico impulsamos este I Ciclo de Diálogo Académico Interdisciplinario como un espacio abierto para docentes, estudiantes y público en general.</p><p>En esta primera sesión abordamos el riesgo climático, un tema que nos toca de cerca: las heladas, la sequía y los efectos de El Niño marcan la vida de miles de familias del altiplano. Queremos que estas conversaciones se conviertan en propuestas concretas para la docencia, la investigación y la responsabilidad social universitaria.</p><p>Los invito a leer este cuadernillo, a participar con sus preguntas y a ser parte de este diálogo desde la altura.</p><p class="firma"><b>Dra. Eliana Mazuelos Chávez</b><br>Directora de Gestión Académica<br>Vicerrectorado Académico</p></div><div class="pg-pie"><span class="hex">3</span><span class="linea"></span><span>Sesión 1 · Lectura previa</span></div></div></div>
+<div class="pg izq"><div class="pg-in"><div class="pg-cab"><img class="mini-una" alt=""><span>UNIVERSIDAD NACIONAL DEL ALTIPLANO</span><span>DIÁLOGOS DE ALTURA 2026</span></div><div class="pg-cuerpo"><div class="caja-borde"><span class="cinta-tab">Misión</span><p class="mv">“Formar profesionales y posgraduados calificados y competitivos; aportando a la sociedad los resultados de la investigación científica, tecnológica y humanística, con identidad cultural y responsabilidad social, que contribuyan al desarrollo sostenible de la región y del país”.</p></div><div class="caja-borde"><span class="cinta-tab der">Visión</span><p class="mv">“Ser una institución de excelencia académica, acreditada y reconocida por la sociedad; con liderazgo en la Región Andina, en el desarrollo de las ciencias, la tecnología y las humanidades; propiciando la revaloración cultural, la conservación del medio ambiente y el desarrollo sostenido del país”.</p></div><figure class="pg-foto"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Ciudad_Universitaria%2C_UNA-Puno-Peru_-_panoramio.jpg/960px-Ciudad_Universitaria%2C_UNA-Puno-Peru_-_panoramio.jpg" alt="Ciudad Universitaria de la UNA Puno" loading="lazy"><figcaption>Ciudad Universitaria, UNA Puno. Foto: fr3dy, CC BY-SA 3.0</figcaption></figure></div><div class="pg-pie"><span class="hex">4</span><span class="linea"></span><span>Sesión 1 · Lectura previa</span></div></div></div>
+<div class="pg der"><div class="pg-in"><div class="pg-cab"><img class="mini-una" alt=""><span>UNIVERSIDAD NACIONAL DEL ALTIPLANO</span><span>DIÁLOGOS DE ALTURA 2026</span></div><div class="pg-cuerpo"><h4 class="cinta">Nuestras facultades</h4><div class="fac-list"><div class="fac"><b>Ciencias Agrarias</b><p>Ingeniería Agronómica · Ingeniería Agroindustrial · Ingeniería Agroindustrial, sede Juli · Ingeniería Topográfica y Agrimensura</p></div><div class="fac"><b>Medicina Veterinaria y Zootecnia</b><p>Medicina Veterinaria y Zootecnia</p></div><div class="fac"><b>Ingeniería Económica</b><p>Ingeniería Económica · Ingeniería Económica, sede Azángaro</p></div><div class="fac"><b>Ciencias Contables y Administrativas</b><p>Ciencias Contables · Ciencias Contables, sede Juli · Administración</p></div><div class="fac"><b>Trabajo Social</b><p>Trabajo Social</p></div><div class="fac"><b>Enfermería</b><p>Enfermería</p></div><div class="fac"><b>Ingeniería de Minas</b><p>Ingeniería de Minas · Ingeniería de Minas, sede Azángaro</p></div><div class="fac"><b>Ciencias Sociales</b><p>Departamento de Humanidades · Sociología · Turismo · Antropología · Ciencias de la Comunicación Social · Arte: Artes Plásticas · Arte: Danza · Arte: Música · Arte: Teatro · Psicología</p></div><div class="fac"><b>Ciencias Biológicas</b><p>Biología: Ecología · Biología: Microbiología y Laboratorio Clínico · Biología: Pesquería</p></div><div class="fac"><b>Ciencias de la Educación</b><p>Educación Secundaria: Ciencia, Tecnología y Ambiente · Educación Secundaria: Ciencias Sociales · Educación Secundaria: Lengua, Literatura, Psicología y Filosofía · Educación Secundaria: Matemática, Física, Computación e Informática · Educación Primaria · Educación Inicial · Educación Física</p></div></div></div><div class="pg-pie"><span class="hex">5</span><span class="linea"></span><span>Sesión 1 · Lectura previa</span></div></div></div>
+<div class="pg izq"><div class="pg-in"><div class="pg-cab"><img class="mini-una" alt=""><span>UNIVERSIDAD NACIONAL DEL ALTIPLANO</span><span>DIÁLOGOS DE ALTURA 2026</span></div><div class="pg-cuerpo"><h4 class="cinta">Nuestras facultades</h4><div class="fac-list"><div class="fac"><b>Ingeniería Estadística e Informática</b><p>Ingeniería Estadística e Informática</p></div><div class="fac"><b>Ciencias Jurídicas y Políticas</b><p>Derecho</p></div><div class="fac"><b>Ingeniería Química</b><p>Ingeniería Química</p></div><div class="fac"><b>Ciencias de la Salud</b><p>Odontología · Nutrición Humana</p></div><div class="fac"><b>Ingeniería Geológica y Metalúrgica</b><p>Ingeniería Geológica · Ingeniería Metalúrgica</p></div><div class="fac"><b>Ingeniería Civil y Arquitectura</b><p>Ingeniería Civil · Arquitectura y Urbanismo · Arquitectura y Urbanismo, sede Juli · Ciencias Físico Matemáticas: Física · Ciencias Físico Matemáticas: Matemáticas</p></div><div class="fac"><b>Ingeniería Agrícola</b><p>Ingeniería Agrícola</p></div><div class="fac"><b>Medicina Humana</b><p>Medicina Humana</p></div><div class="fac"><b>Ingeniería Mecánica Eléctrica, Electrónica y Sistemas</b><p>Ingeniería Mecánica Eléctrica · Ingeniería Electrónica · Ingeniería de Sistemas · Ingeniería de Inteligencia Artificial y Ciencia de Datos</p></div><div class="fac"><b>Ingeniería de Telecomunicaciones</b><p>Ingeniería de Telecomunicaciones · Ingeniería de Telecomunicaciones, sede Azángaro</p></div></div><p class="pg-nota">20 facultades y 54 programas de estudio, sedes y departamentos.</p></div><div class="pg-pie"><span class="hex">6</span><span class="linea"></span><span>Sesión 1 · Lectura previa</span></div></div></div>
+<div class="pg der"><div class="pg-in"><div class="pg-cab"><img class="mini-una" alt=""><span>UNIVERSIDAD NACIONAL DEL ALTIPLANO</span><span>DIÁLOGOS DE ALTURA 2026</span></div><div class="pg-cuerpo"><h4 class="cinta">La sesión 1</h4><p class="lead">El Niño, sequía y heladas: ¿cómo preparamos a nuestros estudiantes frente al riesgo climático?</p><div class="pg-caja"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Logo_INDECI.png/330px-Logo_INDECI.png" alt="Logo del INDECI" class="pg-logo"><p><b>Ponentes:</b> especialistas del Instituto Nacional de Defensa Civil, INDECI Puno.</p><p><b>Panel:</b> docentes especialistas en el tema.</p></div><div class="agenda-mini"><p><b>5:00 pm</b> Bienvenida</p><p><b>5:10 pm</b> Ponencia</p><p><b>5:50 pm</b> Panel interdisciplinario</p><p><b>6:20 pm</b> Diálogo</p><p><b>6:30 pm</b> Participación de los asistentes</p><p><b>6:50 pm</b> Conclusiones y cierre</p></div></div><div class="pg-pie"><span class="hex">7</span><span class="linea"></span><span>Sesión 1 · Lectura previa</span></div></div></div>
+<div class="pg izq"><div class="pg-in"><div class="pg-cab"><img class="mini-una" alt=""><span>UNIVERSIDAD NACIONAL DEL ALTIPLANO</span><span>DIÁLOGOS DE ALTURA 2026</span></div><div class="pg-cuerpo"><h4 class="cinta">Puno en cifras</h4><p>El altiplano andino tiene una altitud promedio de 3 800 m s. n. m. En mayo de 2026, el SENAMHI dio inicio a la temporada de heladas, más intensas en Macusani, Cojata, Santa Lucía, Mazocruz y Capazo.</p><div class="barras"><p class="bar-tit">Temperaturas mínimas más bajas de 2026 en el altiplano de Puno</p><div class="bfila"><span class="bar-et">Mazo Cruz</span><span class="bar-pista"><span class="bar-relleno" style="width:100.0%"></span></span><b>−20,8 °C</b></div><div class="bfila"><span class="bar-et">Pizacoma</span><span class="bar-pista"><span class="bar-relleno" style="width:84.6%"></span></span><b>−17,6 °C</b></div><div class="bfila"><span class="bar-et">Capazo</span><span class="bar-pista"><span class="bar-relleno" style="width:81.7%"></span></span><b>−17,0 °C</b></div><div class="bfila"><span class="bar-et">Chuquibambilla</span><span class="bar-pista"><span class="bar-relleno" style="width:70.2%"></span></span><b>−14,6 °C</b></div><div class="bfila"><span class="bar-et">Pampahuta</span><span class="bar-pista"><span class="bar-relleno" style="width:70.2%"></span></span><b>−14,6 °C</b></div><p class="bar-fuente">SENAMHI, Dirección Zonal 13 Puno</p></div><div class="cifras"><div class="cifra"><b>129 000 ha</b><span>cubiertas por el Seguro Agrícola Catastrófico en Puno</span></div><div class="cifra"><b>2,3 millones</b><span>de personas en riesgo muy alto por heladas y friaje en el Perú</span></div><div class="cifra"><b>1 256</b><span>distritos con ese nivel de riesgo</span></div><div class="cifra"><b>2025 a 2027</b><span>vigencia del Plan Multisectorial ante Heladas y Friaje</span></div></div><p class="pg-nota">Fuentes: SENAMHI, Cenepred y El Peruano.</p></div><div class="pg-pie"><span class="hex">8</span><span class="linea"></span><span>Sesión 1 · Lectura previa</span></div></div></div>
+<div class="pg der"><div class="pg-in"><div class="pg-cab"><img class="mini-una" alt=""><span>UNIVERSIDAD NACIONAL DEL ALTIPLANO</span><span>DIÁLOGOS DE ALTURA 2026</span></div><div class="pg-cuerpo"><h4 class="cinta">El frío extremo</h4><figure class="pg-foto"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/018_Alpacas_Puno_Peru_3285_%2815141723422%29.jpg/960px-018_Alpacas_Puno_Peru_3285_%2815141723422%29.jpg" alt="Alpacas en Puno" loading="lazy"><figcaption>Alpacas en Puno. Foto: bobistraveling, CC BY 2.0</figcaption></figure><p>En 2026, el SENAMHI registró en Mazo Cruz <b>−20,8 °C</b>, la mínima más baja del año en el altiplano. Esa madrugada la humedad relativa bajó a valores de entre 3 % y 17 %, lo que aumenta la sensación de frío.</p><p>Las heladas afectan la salud de las personas, la agricultura familiar y la crianza de alpacas, una actividad en la que Puno lidera al país:</p><div class="barras"><p class="bar-tit">Población de alpacas por región</p><div class="bfila"><span class="bar-et">Puno</span><span class="bar-pista"><span class="bar-relleno" style="width:100.0%"></span></span><b>1 459 903</b></div><div class="bfila"><span class="bar-et">Cusco</span><span class="bar-pista"><span class="bar-relleno" style="width:37.4%"></span></span><b>545 454</b></div><div class="bfila"><span class="bar-et">Arequipa</span><span class="bar-pista"><span class="bar-relleno" style="width:32.1%"></span></span><b>468 392</b></div><div class="bfila"><span class="bar-et">Huancavelica</span><span class="bar-pista"><span class="bar-relleno" style="width:21.1%"></span></span><b>308 586</b></div><div class="bfila"><span class="bar-et">Ayacucho</span><span class="bar-pista"><span class="bar-relleno" style="width:15.8%"></span></span><b>230 910</b></div><p class="bar-fuente">IV Censo Nacional Agropecuario 2012, INEI</p></div><p>Casi 4 de cada 10 alpacas del Perú están en Puno. Detrás de cada cifra hay familias que necesitan respuestas.</p></div><div class="pg-pie"><span class="hex">9</span><span class="linea"></span><span>Sesión 1 · Lectura previa</span></div></div></div>
+<div class="pg izq"><div class="pg-in"><div class="pg-cab"><img class="mini-una" alt=""><span>UNIVERSIDAD NACIONAL DEL ALTIPLANO</span><span>DIÁLOGOS DE ALTURA 2026</span></div><div class="pg-cuerpo"><h4 class="cinta">El Niño y el altiplano</h4><figure class="pg-foto"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Lake_Titicaca_%284070%29.jpg/960px-Lake_Titicaca_%284070%29.jpg" alt="Lago Titicaca visto desde el espacio" loading="lazy"><figcaption>Lago Titicaca desde la Estación Espacial Internacional. NASA, dominio público</figcaption></figure><p>Un estudio sobre el altiplano peruano relacionó la temperatura del océano Pacífico, en la región Niño 3.4, con las temperaturas mínimas de Puno.</p><div class="fases"><div class="fase calida"><b>Fase cálida, El Niño</b><p>Menos heladas en verano. En la sierra sur, las lluvias pueden caer hasta 75 % por debajo de lo normal.</p></div><div class="fase fria"><b>Fase fría, La Niña</b><p>Más heladas en verano en el altiplano de Puno.</p></div></div><p>Durante El Niño de 1983, 1998 y 2016, la sierra sur, incluida Puno, tuvo las mayores caídas de lluvia y llegó a la sequía extrema.</p><p>El Comunicado Oficial ENFEN N.° 10-2026 mantiene la alerta de El Niño costero, con alta probabilidad de continuar hasta febrero de 2027. Comprender el clima de Puno exige leer también las señales del océano.</p></div><div class="pg-pie"><span class="hex">10</span><span class="linea"></span><span>Sesión 1 · Lectura previa</span></div></div></div>
+<div class="pg der"><div class="pg-in"><div class="pg-cab"><img class="mini-una" alt=""><span>UNIVERSIDAD NACIONAL DEL ALTIPLANO</span><span>DIÁLOGOS DE ALTURA 2026</span></div><div class="pg-cuerpo"><h4 class="cinta">Cuando faltan las lluvias</h4><figure class="pg-foto"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Cultivo_de_papa_en_Puno.jpg/960px-Cultivo_de_papa_en_Puno.jpg" alt="Cultivo de papa en Puno" loading="lazy"><figcaption>Cultivo de papa en Puno. Foto: Bernardo Valentin, CC BY-SA 4.0</figcaption></figure><p>El SENAMHI informó que la escasez de lluvias y las primeras heladas afectaron cultivos de papa, habas y pastos en Puno. Los cultivos en crecimiento e inicio de floración mostraron síntomas de marchitez.</p><p>El agua del lago Titicaca también lo resiente:</p><div class="cifras dos"><div class="cifra"><b>−79 cm</b><span>bajó el nivel del lago Titicaca en 2023</span></div><div class="cifra"><b>1948</b><span>último año con un nivel tan bajo como el de junio de 2023</span></div><div class="cifra"><b>59 años</b><span>sin un mes tan seco como enero de 2023 en Puno</span></div><div class="cifra"><b>129 000 ha</b><span>cubre el Seguro Agrícola Catastrófico 2025 y 2026 en Puno</span></div></div><p>En el altiplano, los déficits de lluvia de enero de 2023 llegaron a entre 30 % y 100 %.</p></div><div class="pg-pie"><span class="hex">11</span><span class="linea"></span><span>Sesión 1 · Lectura previa</span></div></div></div>
+<div class="pg izq"><div class="pg-in"><div class="pg-cab"><img class="mini-una" alt=""><span>UNIVERSIDAD NACIONAL DEL ALTIPLANO</span><span>DIÁLOGOS DE ALTURA 2026</span></div><div class="pg-cuerpo"><h4 class="cinta">¿Qué hace el Estado?</h4><p>El Plan Multisectorial ante Heladas y Friaje 2025 a 2027 fue aprobado por el Decreto Supremo N.° 009-2025-PCM y actualizado para 2026 por el Decreto Supremo N.° 083-2026-PCM, que identifica los distritos focalizados.</p><p>El Sistema Nacional de Gestión del Riesgo de Desastres fue creado por la Ley N.° 29664, y en él participan entidades como el INDECI, el Cenepred y el SENAMHI.</p><p>Según el Cenepred, más de</p><div class="dato">2,3 millones</div><p>de personas están en riesgo muy alto por heladas y friaje, en 1 256 distritos del país.</p><div class="barras"><p class="bar-tit">Distritos en riesgo muy alto por déficit hídrico ante El Niño</p><div class="bfila"><span class="bar-et">Puno</span><span class="bar-pista"><span class="bar-relleno" style="width:100.0%"></span></span><b>85</b></div><div class="bfila"><span class="bar-et">Junín</span><span class="bar-pista"><span class="bar-relleno" style="width:98.8%"></span></span><b>84</b></div><div class="bfila"><span class="bar-et">Cusco</span><span class="bar-pista"><span class="bar-relleno" style="width:90.6%"></span></span><b>77</b></div><div class="bfila"><span class="bar-et">Huancavelica</span><span class="bar-pista"><span class="bar-relleno" style="width:83.5%"></span></span><b>71</b></div><p class="bar-fuente">Escenario de riesgo por déficit hídrico, difundido por El Peruano</p></div><p>Puno es el departamento con más distritos en esa situación.</p></div><div class="pg-pie"><span class="hex">12</span><span class="linea"></span><span>Sesión 1 · Lectura previa</span></div></div></div>
+<div class="pg der"><div class="pg-in"><div class="pg-cab"><img class="mini-una" alt=""><span>UNIVERSIDAD NACIONAL DEL ALTIPLANO</span><span>DIÁLOGOS DE ALTURA 2026</span></div><div class="pg-cuerpo"><h4 class="cinta">¿Y la universidad?</h4><p>Preguntas para el diálogo:</p><ol class="pg-preg"><li>¿Qué contenidos de gestión del riesgo climático deben estar en los planes de estudio?</li><li>¿Cómo pueden la investigación y la responsabilidad social universitaria apoyar a las comunidades frente a heladas y sequías?</li><li>¿Qué competencias necesitan nuestros estudiantes para actuar antes, durante y después de un evento climático?</li><li>¿Qué alianzas debe construir la universidad con el INDECI, el SENAMHI y los gobiernos locales?</li></ol><div class="notas"><b>Mis ideas para el diálogo</b><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="pg-nota">Anota tus respuestas y compártelas en la sesión.</p></div><div class="pg-pie"><span class="hex">13</span><span class="linea"></span><span>Sesión 1 · Lectura previa</span></div></div></div>
+<div class="pg izq"><div class="pg-in"><div class="pg-cab"><img class="mini-una" alt=""><span>UNIVERSIDAD NACIONAL DEL ALTIPLANO</span><span>DIÁLOGOS DE ALTURA 2026</span></div><div class="pg-cuerpo"><h4 class="cinta">Glosario</h4><dl class="glos"><dt>Helada</dt><dd>Descenso de la temperatura del aire a 0 °C o menos, frecuente en el altiplano durante las noches despejadas.</dd><dt>Friaje</dt><dd>Descenso brusco de la temperatura en la selva por el ingreso de masas de aire frío del sur.</dd><dt>Sequía</dt><dd>Periodo prolongado con lluvias por debajo de lo normal, que reduce el agua disponible.</dd><dt>ENOS</dt><dd>El Niño Oscilación del Sur: variación de la temperatura del Pacífico ecuatorial y de la presión atmosférica, con fases cálida y fría.</dd><dt>Gestión del riesgo de desastres</dt><dd>Conjunto de acciones para prevenir, reducir y controlar los riesgos y para prepararse y responder ante los desastres.</dd></dl><figure class="pg-foto baja"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Amanecer_en_el_lago_Titicaca%2C_Puno%2C_Per%C3%BA%2C_2015-08-01%2C_DD_01.JPG/960px-Amanecer_en_el_lago_Titicaca%2C_Puno%2C_Per%C3%BA%2C_2015-08-01%2C_DD_01.JPG" alt="Amanecer en el lago Titicaca, Puno" loading="lazy"><figcaption>Amanecer en el lago Titicaca, Puno. Foto: Diego Delso, CC BY-SA 4.0</figcaption></figure></div><div class="pg-pie"><span class="hex">14</span><span class="linea"></span><span>Sesión 1 · Lectura previa</span></div></div></div>
+<div class="pg der"><div class="pg-in"><div class="pg-cab"><img class="mini-una" alt=""><span>UNIVERSIDAD NACIONAL DEL ALTIPLANO</span><span>DIÁLOGOS DE ALTURA 2026</span></div><div class="pg-cuerpo"><h4 class="cinta">Fuentes y créditos</h4><ul class="fuentes"><li>SENAMHI, Dirección Zonal 13 Puno, temperaturas mínimas 2026, difundido por Caretas.</li><li>SENAMHI, escasez de lluvias y heladas en cultivos de Puno, difundido por Gestión.</li><li>Influencia de El Niño Oscilación del Sur (ENOS) en la ocurrencia de heladas en el altiplano peruano, artículo científico en Dialnet.</li><li>Decretos Supremos N.° 009-2025-PCM y N.° 083-2026-PCM y Seguro Agrícola Catastrófico, diario oficial El Peruano.</li><li>Cenepred, escenario de riesgo por heladas y friaje, difundido por ProActivo. Ley N.° 29664.</li><li>SENAMHI, Boletín Regional de Puno, mayo de 2026. Altitud del altiplano: estudio sobre la sequía de 1982 y 1983 en el Altiplano, Universidad de Berna.</li><li>Población de alpacas, IV Censo Nacional Agropecuario 2012 y enero de 2023 como el mes más seco en 59 años, difundidos por la agencia Andina.</li><li>Descenso del lago Titicaca en 2023, SENAMHI, difundido por La República y Exitosa Noticias.</li><li>Informe técnico N.° 69-2026 del SENAMHI y Comunicado Oficial ENFEN N.° 10-2026, difundidos por El Búho.</li><li>Escenario de riesgo por déficit hídrico ante El Niño, difundido por El Peruano.</li><li>Misión, visión, facultades y programas: documentos institucionales de la Universidad Nacional del Altiplano (UNA Puno). Fotos de autoridades: portal del Vicerrectorado Académico.</li><li>Portada: sequía en el lago Titicaca, Copernicus Sentinel-2, Unión Europea, 2023. Demás fotos y logo del INDECI: Wikimedia Commons, con autor y licencia en cada página.</li></ul></div><div class="pg-pie"><span class="hex">15</span><span class="linea"></span><span>Sesión 1 · Lectura previa</span></div></div></div>
+<div class="pg tapa"><div class="tapa-img nitida" style="background-image:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Ciudad_Universitaria%2C_UNA-Puno-Peru_-_panoramio.jpg/960px-Ciudad_Universitaria%2C_UNA-Puno-Peru_-_panoramio.jpg')"></div><div class="tapa-velo final"></div><div class="tapa-txt tapa-final"><div><div class="tapa-logos"><img class="mini-una" alt="Universidad Nacional del Altiplano (UNA Puno)"><span class="sep"></span><img class="mini-vra" alt="Vicerrectorado Académico"></div></div><p class="tapa-sup">ORGANIZAN</p><p class="tapa-org">Vicerrectorado Académico<br>Dirección de Gestión Académica</p><div class="tapa-raya"></div><p>Universidad Nacional del Altiplano (UNA Puno)</p><p class="tapa-marca">DIÁLOGOS DE ALTURA 2026</p><p class="tapa-chip">Nos vemos el jueves 3 de diciembre<br>5:00 pm · Google Meet</p><div><span class="tapa-web">vra-una.github.io/dialogos-de-altura</span></div></div><p class="tapa-cred">Foto: Ciudad Universitaria, UNA Puno. fr3dy, CC BY-SA 3.0</p></div>
+    </div></div>
+    <div class="libro-ctrl"><button id="pgPrev" aria-label="Página anterior"><i class="fa-solid fa-chevron-left"></i></button><span id="pgNum"></span><button id="pgNext" aria-label="Página siguiente"><i class="fa-solid fa-chevron-right"></i></button></div>
+  </div>
+</div></section>
+
+<section class="juego" id="juego"><div class="wrap">
+  <div class="bar"></div>
+  <h2>Revienta la respuesta correcta</h2>
+  <p class="sub">Apunta y dispara al globo con la respuesta correcta. Cada partida trae 8 preguntas al azar de un banco de 26. ¡Entra al ranking!</p>
+  <div class="arena-grid">
+    <div class="arena-box">
+      <div class="arena-top"><span id="gPreg">Pregunta 0 de 8</span><span><i class="fa-solid fa-star"></i> <b id="gPts">0</b> puntos</span><span id="gRacha"></span></div>
+      <div class="arena-q" id="gQ">¿Listo para el reto?</div>
+      <div class="arena-tiempo"><div id="gTiempo"></div></div>
+      <div class="arena" id="arena">
+        <div class="arena-inicio" id="gInicio"><i class="fa-solid fa-crosshairs"></i><p>8 preguntas al azar. Cada acierto suma 100 puntos más un bono por rapidez. Cada error resta 30.</p><button class="btn o" id="gJugar"><i class="fa-solid fa-play"></i> Jugar</button></div>
+      </div>
+    </div>
+    <aside class="ranking"><h3><i class="fa-solid fa-trophy"></i> Ranking</h3><ol id="gRank"><li class="vacio">Cargando...</li></ol><p class="rank-nota">Los 10 mejores puntajes del ciclo.</p></aside>
+  </div>
+</div></section>
+
+<section class="huella" id="huella"><div class="wrap">
+  <h2>¿Quieres saber cuánta agua gastas?</h2>
+  <p class="sub" style="margin-bottom:6px">Calcula tu huella hídrica o tu huella de carbono en unos cinco minutos, aquí mismo.</p>
+  <i class="fa-solid fa-hand-point-down mano"></i>
+  <div class="huella-tabs"><button data-u="https://mihuella.app/feature/calculadora-huella-hidrica-v2"><i class="fa-solid fa-droplet"></i> Mi huella de agua</button><button data-u="https://mihuella.app/feature/calculadora-huella-carbono"><i class="fa-solid fa-leaf"></i> Mi huella de carbono</button></div>
+  <div class="huella-marco hide" id="huellaMarco"><iframe id="huellaFrame" title="Calculadora Mi Huella" loading="lazy"></iframe></div>
+  <p class="huella-cred">Calculadora de <a href="https://mihuella.app/" target="_blank" rel="noopener">Mi Huella</a>, desarrollada por Lab TecnoSocial. Si no carga, <a id="huellaLink" href="https://mihuella.app/#calcular" target="_blank" rel="noopener">ábrela en otra pestaña</a>.</p>
+</div></section>
+
+<section id="formato"><div class="wrap">
+  <div class="bar"></div>
+  <h2>¿Cómo es cada sesión?</h2>
+  <p class="sub">Dos horas de diálogo con tiempo reservado para la participación de los asistentes.</p>
+  <div class="timeline">
+    <div class="step"><small>5:00 pm</small><b>Bienvenida</b><span>Presentación del tema y de los invitados</span></div>
+    <div class="step"><small>5:10 pm</small><b>Ponencia</b><span>40 minutos de análisis con evidencia</span></div>
+    <div class="step"><small>5:50 pm</small><b>Panel</b><span>Tres miradas disciplinarias, 10 minutos cada una</span></div>
+    <div class="step"><small>6:20 pm</small><b>Diálogo</b><span>Réplica entre ponentes y panelistas</span></div>
+    <div class="step o"><small>6:30 pm</small><b>Tu participación</b><span>Preguntas y aportes por voz o chat</span></div>
+    <div class="step"><small>6:50 pm</small><b>Conclusiones</b><span>Propuestas priorizadas, asistencia y cierre</span></div>
+  </div>
+</div></section>
+
+<section class="reg" id="inscripcion"><div class="wrap">
+  <h2 style="text-align:center">Inscripción</h2>
+  <p class="sub" style="text-align:center">Completa tus datos. Recibirás tu código y el acceso al grupo de WhatsApp.</p>
+
+  <div class="card" id="formCard">
+    <h3>Sesiones a las que asistirás</h3>
+    <div class="sesbox">
+      <label class="sb on"><input type="checkbox" id="s1" checked><b>Jueves 3</b><span>El Niño, sequía y heladas</span></label>
+      <label class="sb on"><input type="checkbox" id="s2" checked><b>Jueves 10</b><span>Economía, minería informal y gobernanza</span></label>
+      <label class="sb on"><input type="checkbox" id="s3" checked><b>Jueves 17</b><span>Universidad, interculturalidad e IA</span></label>
+    </div>
+
+    <h3>Datos personales</h3>
+    <div class="row">
+      <div class="f"><label class="l" for="dni">DNI *</label><input type="text" id="dni" inputmode="numeric" maxlength="8" placeholder="8 dígitos"><small class="dni-estado" id="dniEstado"></small></div>
+      <div class="f"><label class="l" for="nombres">Nombres *</label><input type="text" id="nombres" maxlength="80"></div>
+    </div>
+    <div class="row">
+      <div class="f"><label class="l" for="paterno">Apellido paterno *</label><input type="text" id="paterno" maxlength="60"></div>
+      <div class="f"><label class="l" for="materno">Apellido materno *</label><input type="text" id="materno" maxlength="60"></div>
+    </div>
+    <div class="row">
+      <div class="f"><label class="l" for="correo">Correo electrónico *</label><input type="email" id="correo" maxlength="100" placeholder="De preferencia, el institucional"></div>
+      <div class="f"><label class="l" for="celular">Celular (WhatsApp)</label><input type="tel" id="celular" inputmode="numeric" maxlength="9" placeholder="9 dígitos"></div>
+    </div>
+
+    <h3>Tipo de participante *</h3>
+    <div class="tipos">
+      <label class="tipo"><input type="radio" name="tipo" value="Docente de la UNA Puno">Docente de la UNA Puno</label>
+      <label class="tipo"><input type="radio" name="tipo" value="Estudiante de la UNA Puno">Estudiante de la UNA Puno</label>
+      <label class="tipo"><input type="radio" name="tipo" value="Personal administrativo de la UNA Puno">Personal administrativo de la UNA Puno</label>
+      <label class="tipo"><input type="radio" name="tipo" value="Público en general">Público en general</label>
+    </div>
+    <div class="f hide" id="boxPrograma" style="margin-top:12px">
+      <label class="l" for="programa" id="lblPrograma">Programa de estudio *</label>
+      <select id="programa"><option value="">Selecciona una opción</option></select>
+    </div>
+    <div class="f hide" id="boxInst" style="margin-top:12px">
+      <label class="l" for="institucion">Institución u ocupación *</label>
+      <input type="text" id="institucion" maxlength="120" placeholder="Por ejemplo: INDECI Puno, otra universidad, egresado de la UNA Puno">
+    </div>
+    <div class="f hide" id="boxOficina" style="margin-top:12px">
+      <label class="l" for="oficina">Oficina o dependencia *</label>
+      <input type="text" id="oficina" maxlength="120" placeholder="Por ejemplo: Oficina de Admisión, Dirección de Gestión Académica">
+    </div>
+
+    <h3>Protección de datos</h3>
+    <div class="aviso">La Universidad Nacional del Altiplano (UNA Puno), a través de la Dirección de Gestión Académica, tratará tus datos solo para gestionar la inscripción, la asistencia y la emisión de constancias, conforme a la Ley N.° 29733 y su Reglamento. El DNI se usa para identificarte, evitar inscripciones duplicadas y emitir tu constancia; no se publica ni se comparte. Puedes ejercer tus derechos de acceso, rectificación, cancelación y oposición ante la Dirección de Gestión Académica.</div>
+    <label class="check"><input type="checkbox" id="privacidad"> He leído y acepto el aviso de privacidad. *</label>
+    <label class="check"><input type="checkbox" id="grabacion" checked> Autorizo que mis intervenciones queden registradas en la grabación institucional de las sesiones.</label>
+
+    <div class="err" id="err"></div>
+    <button class="send" id="btn" onclick="enviar()">Inscribirme</button>
+  </div>
+
+  <div class="card ok hide" id="okCard">
+    <h3 style="border:0;padding:0;text-align:center;font-size:22px" id="okTitle">¡Inscripción registrada!</h3>
+    <p id="okMsg">Guarda tu código de inscripción:</p>
+    <div class="code" id="okCode"></div>
+    <p style="font-size:14px;color:var(--gray)">Únete al grupo de WhatsApp. Ahí compartiremos el enlace de Google Meet y los avisos de cada sesión.</p>
+    <a class="btn w" id="okWa" href="https://chat.whatsapp.com/JqqHSKvkPkmKHKaqCZ9kJB" target="_blank" rel="noopener">Unirme al grupo de WhatsApp</a>
+    <p style="font-size:14px;color:var(--gray);margin-top:22px">Agrega tus sesiones a tu calendario:</p>
+    <div id="okCal" style="display:flex;flex-direction:column;gap:8px;max-width:440px;margin:0 auto"></div>
+  </div>
+</div></section>
+
+
+
+<section class="prog" id="preguntas"><div class="wrap" style="max-width:820px">
+  <div class="bar"></div>
+  <h2>Preguntas frecuentes</h2>
+  <details><summary>¿Quiénes pueden participar?</summary><p>Docentes y estudiantes de la Universidad Nacional del Altiplano (UNA Puno) y público en general interesado en los temas del ciclo.</p></details>
+  <details><summary>¿Tiene costo?</summary><p>No. La participación es gratuita.</p></details>
+  <details><summary>¿Cómo recibo el enlace de la sesión?</summary><p>El enlace de Google Meet se comparte por el grupo de WhatsApp y por correo electrónico el día anterior y una hora antes de cada sesión.</p></details>
+  <details><summary>¿Entregan constancia?</summary><p>Sí. Todos los participantes, sean docentes, estudiantes o personal administrativo de la UNA Puno, o público en general, que registren su asistencia de inicio y de cierre en las tres sesiones reciben una constancia de participación.</p></details>
+  <details><summary>¿Puedo participar sin aparecer en la grabación?</summary><p>Sí. Puedes mantener la cámara apagada y participar por chat. Tu asistencia es válida de igual forma.</p></details>
+  <details><summary>¿Por qué piden mi DNI?</summary><p>Para identificarte de forma única, evitar inscripciones duplicadas y emitir correctamente tu constancia. No se publica ni se comparte.</p></details>
+</div></section>
+
+<footer><div class="wrap">
+  <div><b>Organiza:</b> Vicerrectorado Académico, Dirección de Gestión Académica<br>Universidad Nacional del Altiplano (UNA Puno)</div>
+  <div>Diálogos de Altura 2026 · Puno, Perú</div>
+</div></footer>
+
+<div class="mascota" id="mascota" aria-hidden="true"><div class="gira" id="mascotaGira"><svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">
+  <g class="pata"><rect x="38" y="96" width="9" height="26" rx="4" fill="#E9DCC6"/></g><g class="pata b"><rect x="52" y="96" width="9" height="26" rx="4" fill="#DCCBB0"/></g>
+  <g class="pata b"><rect x="72" y="96" width="9" height="26" rx="4" fill="#E9DCC6"/></g><g class="pata"><rect x="86" y="96" width="9" height="26" rx="4" fill="#DCCBB0"/></g>
+  <ellipse cx="66" cy="88" rx="36" ry="22" fill="#F3E9D8"/><circle cx="96" cy="80" r="8" fill="#F3E9D8"/>
+  <rect x="28" y="34" width="20" height="56" rx="10" fill="#F3E9D8"/>
+  <path d="M26 66 h26 v10 h-26z" fill="#E58A32"/><path d="M30 76 h6 v14 h-6z" fill="#2E7A7A"/>
+  <ellipse cx="34" cy="30" rx="17" ry="15" fill="#F3E9D8"/>
+  <path d="M24 18 l-3 -14 l9 10z M40 17 l4 -14 l3 15z" fill="#E9DCC6"/>
+  <circle cx="29" cy="28" r="2.6" fill="#1F2937"/><circle cx="41" cy="28" r="2.6" fill="#1F2937"/>
+  <circle cx="29.8" cy="27.2" r=".9" fill="#fff"/><circle cx="41.8" cy="27.2" r=".9" fill="#fff"/>
+  <ellipse cx="35" cy="37" rx="6" ry="4" fill="#E9DCC6"/><path d="M32 38 q3 3 6 0" stroke="#1F2937" stroke-width="1.4" fill="none"/>
+  <circle cx="24" cy="34" r="2.5" fill="#F4A6A0" opacity=".7"/><circle cx="46" cy="34" r="2.5" fill="#F4A6A0" opacity=".7"/>
+</svg></div></div>
+<div class="globo" id="globo"><button aria-label="Cerrar" onclick="document.getElementById('globo').style.display='none'">×</button><span id="globoTxt">¡Hola! Soy Altu. Te acompaño en Diálogos de Altura.</span></div>
+
+<a class="wa-float" href="https://chat.whatsapp.com/JqqHSKvkPkmKHKaqCZ9kJB" target="_blank" rel="noopener" aria-label="Grupo de WhatsApp">
+  <svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.2h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.08c-.24.68-1.42 1.32-1.96 1.36-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.92-4.66-4.1-.13-.18-1.1-1.47-1.1-2.8s.7-1.99.95-2.26c.24-.27.53-.34.71-.34l.51.01c.16.01.38-.06.6.46.23.53.77 1.86.84 1.99.07.14.11.3.02.48-.09.18-.13.29-.27.45l-.4.47c-.13.13-.27.28-.12.55.16.27.7 1.15 1.5 1.86 1.03.92 1.9 1.2 2.17 1.34.27.13.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.14.25.09 1.58.75 1.85.88.27.14.45.2.52.32.07.11.07.66-.17 1.34z"/></svg>
+</a>
+
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+const PROGRAMAS = {
+  'Ciencias Agrarias': ['Ingeniería Agronómica', 'Ingeniería Agroindustrial', 'Ingeniería Agroindustrial, sede Juli', 'Ingeniería Topográfica y Agrimensura'],
+  'Medicina Veterinaria y Zootecnia': ['Medicina Veterinaria y Zootecnia'],
+  'Ingeniería Económica': ['Ingeniería Económica', 'Ingeniería Económica, sede Azángaro'],
+  'Ciencias Contables y Administrativas': ['Ciencias Contables', 'Ciencias Contables, sede Juli', 'Administración'],
+  'Trabajo Social': ['Trabajo Social'],
+  'Enfermería': ['Enfermería'],
+  'Ingeniería de Minas': ['Ingeniería de Minas', 'Ingeniería de Minas, sede Azángaro'],
+  'Ciencias Sociales': ['Departamento de Humanidades', 'Sociología', 'Turismo', 'Antropología', 'Ciencias de la Comunicación Social', 'Arte: Artes Plásticas', 'Arte: Danza', 'Arte: Música', 'Arte: Teatro', 'Psicología'],
+  'Ciencias Biológicas': ['Biología: Ecología', 'Biología: Microbiología y Laboratorio Clínico', 'Biología: Pesquería'],
+  'Ciencias de la Educación': ['Educación Secundaria: Ciencia, Tecnología y Ambiente', 'Educación Secundaria: Ciencias Sociales', 'Educación Secundaria: Lengua, Literatura, Psicología y Filosofía', 'Educación Secundaria: Matemática, Física, Computación e Informática', 'Educación Primaria', 'Educación Inicial', 'Educación Física'],
+  'Ingeniería Estadística e Informática': ['Ingeniería Estadística e Informática'],
+  'Ciencias Jurídicas y Políticas': ['Derecho'],
+  'Ingeniería Química': ['Ingeniería Química'],
+  'Ciencias de la Salud': ['Odontología', 'Nutrición Humana'],
+  'Ingeniería Geológica y Metalúrgica': ['Ingeniería Geológica', 'Ingeniería Metalúrgica'],
+  'Ingeniería Civil y Arquitectura': ['Ingeniería Civil', 'Arquitectura y Urbanismo', 'Arquitectura y Urbanismo, sede Juli', 'Ciencias Físico Matemáticas: Física', 'Ciencias Físico Matemáticas: Matemáticas'],
+  'Ingeniería Agrícola': ['Ingeniería Agrícola'],
+  'Medicina Humana': ['Medicina Humana'],
+  'Ingeniería Mecánica Eléctrica, Electrónica y Sistemas': ['Ingeniería Mecánica Eléctrica', 'Ingeniería Electrónica', 'Ingeniería de Sistemas', 'Ingeniería de Inteligencia Artificial y Ciencia de Datos'],
+  'Ingeniería de Telecomunicaciones': ['Ingeniería de Telecomunicaciones', 'Ingeniería de Telecomunicaciones, sede Azángaro']
+};
+const sel = document.getElementById('programa');
+Object.keys(PROGRAMAS).forEach(fac => {
+  const g = document.createElement('optgroup'); g.label = fac;
+  PROGRAMAS[fac].forEach(p => { const o = document.createElement('option'); o.value = p; o.textContent = p; o.dataset.fac = fac; g.appendChild(o); });
+  sel.appendChild(g);
+});
+$('#programa').select2({
+  placeholder: 'Escribe para buscar tu programa',
+  width: '100%',
+  language: { noResults: () => 'No se encontraron coincidencias', searching: () => 'Buscando...' }
+});
+
+// Cuenta regresiva a la próxima sesión (hora de Perú, UTC-5)
+const CAL = [
+  ['s1', 'Jueves 3', 'El Niño, sequía y heladas: ¿cómo preparamos a nuestros estudiantes frente al riesgo climático?', '20261203T220000Z/20261204T000000Z'],
+  ['s2', 'Jueves 10', 'Economía, minería informal y gobernanza: formar profesionales éticos para Puno', '20261210T220000Z/20261211T000000Z'],
+  ['s3', 'Jueves 17', 'Universidad, interculturalidad e inteligencia artificial: educar desde el altiplano', '20261217T220000Z/20261218T000000Z']];
+function calLink(c) {
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Diálogos de Altura 2026: ' + c[2]) +
+    '&dates=' + c[3] + '&details=' + encodeURIComponent('Sesión virtual de 5:00 a 7:00 pm, hora de Perú. El enlace de Google Meet se enviará por correo y por el grupo de WhatsApp.') +
+    '&location=Google%20Meet&ctz=America/Lima';
+}
+function calLinkTodas(lista) {
+  const n = lista.length, i0 = CAL.indexOf(lista[0]);
+  const paso = n > 1 ? (CAL.indexOf(lista[n - 1]) - i0) / (n - 1) : 1;
+  const detalle = 'Sesiones virtuales de 5:00 a 7:00 pm, hora de Perú:\n' + lista.map(c => '• ' + c[1] + ' de diciembre: ' + c[2]).join('\n') +
+    '\nEl enlace de Google Meet se enviará por correo y por el grupo de WhatsApp.';
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Diálogos de Altura 2026') +
+    '&dates=' + lista[0][3] + '&details=' + encodeURIComponent(detalle) + '&location=Google%20Meet&ctz=America/Lima' +
+    (n > 1 ? '&recur=' + encodeURIComponent('RRULE:FREQ=WEEKLY;INTERVAL=' + paso + ';COUNT=' + n) : '');
+}
+const SESIONES = [['2026-12-03T17:00:00-05:00', 'Sesión 1: El Niño, sequía y heladas'], ['2026-12-10T17:00:00-05:00', 'Sesión 2: Economía, minería informal y gobernanza'], ['2026-12-17T17:00:00-05:00', 'Sesión 3: Universidad, interculturalidad e IA']];
+function tick() {
+  const now = Date.now();
+  const prox = SESIONES.find(s => new Date(s[0]).getTime() + 2 * 3600e3 > now);
+  if (!prox) { document.getElementById('count').classList.add('hide'); return; }
+  const diff = new Date(prox[0]).getTime() - now;
+  if (diff <= 0) { document.getElementById('countLbl').textContent = 'En vivo ahora: ' + prox[1]; ['cd', 'ch', 'cm'].forEach(id => document.getElementById(id).textContent = '0'); return; }
+  document.getElementById('countLbl').textContent = 'Próxima: ' + prox[1];
+  document.getElementById('cd').textContent = Math.floor(diff / 864e5);
+  document.getElementById('ch').textContent = Math.floor(diff % 864e5 / 36e5);
+  document.getElementById('cm').textContent = Math.floor(diff % 36e5 / 6e4);
+}
+tick(); setInterval(tick, 30000);
+
+document.querySelectorAll('.sb input').forEach(c => c.addEventListener('change', () => c.parentElement.classList.toggle('on', c.checked)));
+document.querySelectorAll('input[name=tipo]').forEach(r => r.addEventListener('change', () => {
+  document.querySelectorAll('.tipo').forEach(t => t.classList.toggle('on', t.querySelector('input').checked));
+  const pub = r.value === 'Público en general';
+  const adm = r.value === 'Personal administrativo de la UNA Puno';
+  document.getElementById('boxPrograma').classList.toggle('hide', pub || adm);
+  document.getElementById('boxInst').classList.toggle('hide', !pub);
+  document.getElementById('boxOficina').classList.toggle('hide', !adm);
+  document.getElementById('lblPrograma').textContent = r.value.startsWith('Docente') ? 'Programa de estudio o departamento al que pertenece *' : 'Programa de estudio *';
+}));
+['dni', 'celular'].forEach(id => document.getElementById(id).addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); }));
+
+// Búsqueda automática del DNI al completar los 8 dígitos
+let ultimoDni = '';
+document.getElementById('dni').addEventListener('input', e => {
+  const dni = e.target.value;
+  const est = document.getElementById('dniEstado');
+  if (dni.length < 8) { est.textContent = ''; ultimoDni = ''; return; }
+  if (dni === ultimoDni || typeof google === 'undefined' || !google.script) return;
+  ultimoDni = dni;
+  est.style.color = 'var(--gray)'; est.textContent = 'Buscando tus datos...';
+  google.script.run
+    .withSuccessHandler(r => {
+      if (dni !== document.getElementById('dni').value) return;
+      if (r && r.ok) {
+        document.getElementById('nombres').value = r.nombres;
+        document.getElementById('paterno').value = r.paterno;
+        document.getElementById('materno').value = r.materno;
+        est.style.color = 'var(--teal)'; est.textContent = 'Datos encontrados. Revísalos antes de enviar.';
+      } else {
+        est.style.color = '#B45309'; est.textContent = 'No encontramos el DNI. Escribe tus nombres y apellidos.';
+      }
+    })
+    .withFailureHandler(() => { est.style.color = '#B45309'; est.textContent = 'No se pudo consultar. Escribe tus datos manualmente.'; })
+    .consultarDni(dni);
+});
+
+const v = id => document.getElementById(id).value.trim();
+function error(m) { document.getElementById('err').textContent = m; return false; }
+
+function enviar() {
+  const tipoEl = document.querySelector('input[name=tipo]:checked');
+  const opt = sel.options[sel.selectedIndex];
+  const d = {
+    dni: v('dni'), nombres: v('nombres'), paterno: v('paterno'), materno: v('materno'),
+    correo: v('correo'), celular: v('celular'), tipo: tipoEl ? tipoEl.value : '',
+    programa: sel.value, facultad: opt && opt.dataset.fac ? opt.dataset.fac : '', institucion: v('institucion'),
+    s1: document.getElementById('s1').checked, s2: document.getElementById('s2').checked, s3: document.getElementById('s3').checked,
+    privacidad: document.getElementById('privacidad').checked, grabacion: document.getElementById('grabacion').checked ? 'Sí' : 'No'
+  };
+  if (!d.s1 && !d.s2 && !d.s3) return error('Selecciona al menos una sesión.');
+  if (!/^\d{8}$/.test(d.dni)) return error('El DNI debe tener 8 dígitos.');
+  if (!d.nombres || !d.paterno || !d.materno) return error('Completa tus nombres y apellidos.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.correo)) return error('Escribe un correo válido.');
+  if (d.celular && !/^9\d{8}$/.test(d.celular)) return error('El celular debe tener 9 dígitos y empezar con 9.');
+  if (!d.tipo) return error('Selecciona el tipo de participante.');
+  if (d.tipo !== 'Público en general' && d.tipo !== 'Personal administrativo de la UNA Puno' && !d.programa) return error('Selecciona tu programa de estudio o departamento.');
+  if (d.tipo === 'Público en general') { d.programa = ''; d.facultad = ''; if (!d.institucion) return error('Indica tu institución u ocupación.'); }
+  else if (d.tipo === 'Personal administrativo de la UNA Puno') { d.programa = ''; d.facultad = ''; d.institucion = v('oficina'); if (!d.institucion) return error('Indica tu oficina o dependencia.'); }
+  else d.institucion = '';
+  if (!d.privacidad) return error('Debes aceptar el aviso de privacidad.');
+  error('');
+  if (typeof google === 'undefined' || !google.script) return error('Vista previa: el registro funciona al publicar la aplicación en Apps Script.');
+  const btn = document.getElementById('btn'); btn.disabled = true; btn.textContent = 'Registrando...';
+  google.script.run
+    .withSuccessHandler(r => {
+      btn.disabled = false; btn.textContent = 'Inscribirme';
+      if (!r.ok) return error(r.mensaje);
+      document.getElementById('formCard').classList.add('hide');
+      document.getElementById('okCard').classList.remove('hide');
+      document.getElementById('okTitle').textContent = r.duplicado ? 'Ya estabas inscrito' : '¡Inscripción registrada!';
+      document.getElementById('okMsg').textContent = r.duplicado ? 'Este DNI ya tiene una inscripción. Tu código es:' : 'Te enviamos una confirmación al correo. Guarda tu código:';
+      document.getElementById('okCode').textContent = r.codigo;
+      const elegidas = CAL.filter(c => d[c[0]]);
+      document.getElementById('okCal').innerHTML = '<a class="btn o" style="font-size:15px" target="_blank" rel="noopener" href="' + calLinkTodas(elegidas) + '"><i class="fa-regular fa-calendar-plus"></i> Agregar ' + (elegidas.length > 1 ? 'mis ' + elegidas.length + ' sesiones' : 'mi sesión') + ' a Google Calendar</a>';
+      document.getElementById('inscripcion').scrollIntoView();
+    })
+    .withFailureHandler(() => { btn.disabled = false; btn.textContent = 'Inscribirme'; error('Hubo un problema de conexión. Intenta nuevamente.'); })
+    .registrar(d);
+}
+
+// Navegación interna: en Apps Script los enlaces con # deben desplazarse por código
+document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+  const id = a.getAttribute('href');
+  const t = id.length > 1 ? document.getElementById(id.slice(1)) : null;
+  if (!t) return;
+  e.preventDefault();
+  t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}));
+function descargar(a) {
+  const img = a.parentElement.querySelector('img');
+  const x = document.createElement('a');
+  x.href = img.src; x.download = a.dataset.nombre || 'afiche.jpg';
+  document.body.appendChild(x); x.click(); x.remove();
+}
+
+// Cuadernillo tipo libro
+(function () {
+  const el = document.getElementById('libro');
+  if (!el) return;
+  if (!window.St || !St.PageFlip) { el.classList.add('sinflip'); document.querySelector('.libro-ctrl').style.display = 'none'; return; }
+  const pf = new St.PageFlip(el, { width: 460, height: 650, size: 'stretch', minWidth: 300, maxWidth: 480, minHeight: 420, maxHeight: 680, showCover: true, maxShadowOpacity: 0.4, mobileScrollSupport: false });
+  const navLogos = document.querySelectorAll('.logos img'); if (navLogos[0]) el.querySelectorAll('.mini-una').forEach(x => x.src = navLogos[0].src); if (navLogos[1]) el.querySelectorAll('.mini-vra').forEach(x => x.src = navLogos[1].src);
+  pf.loadFromHTML(el.querySelectorAll('.pg'));
+  const n = document.getElementById('pgNum');
+  const act = () => { n.textContent = (pf.getCurrentPageIndex() + 1) + ' de ' + pf.getPageCount(); };
+  pf.on('flip', act); act();
+  document.getElementById('pgPrev').onclick = () => pf.flipPrev();
+  document.getElementById('pgNext').onclick = () => pf.flipNext();
+  // Abre la tapa sola la primera vez que el cuadernillo aparece en pantalla
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); setTimeout(() => { if (pf.getCurrentPageIndex() === 0) pf.flipNext(); }, 900); } }, { threshold: 0.45 });
+    io.observe(el);
+  }
+})();
+
+// Logos de la franja: reutiliza los del menú
+(function () { const l = document.querySelectorAll('.logos img'); if (l.length > 1) { document.querySelector('.al-una').src = l[0].src; document.querySelector('.al-vra').src = l[1].src; } })();
+
+// Mi Huella dentro de la página
+document.querySelectorAll('.huella-tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.huella-tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.getElementById('huellaMarco').classList.remove('hide');
+  document.getElementById('huellaFrame').src = b.dataset.u;
+  document.getElementById('huellaLink').href = b.dataset.u;
+}));
+
+// Juego: revienta la respuesta correcta
+(function () {
+  const BANCO = [
+    { p: '¿Qué temperatura registró Mazo Cruz en 2026, la mínima más baja del año en el altiplano?', o: ['−20,8 °C', '−8,5 °C', '−14,6 °C'] },
+    { p: '¿A qué temperatura llegó Pizacoma en 2026?', o: ['−17,6 °C', '−5,2 °C', '−30,1 °C'] },
+    { p: '¿Qué temperatura mínima registró Capazo en 2026?', o: ['−17,0 °C', '−7,0 °C', '−27,0 °C'] },
+    { p: '¿Qué mínima registraron Chuquibambilla y Pampahuta en 2026?', o: ['−14,6 °C', '−4,6 °C', '−24,6 °C'] },
+    { p: 'Durante El Niño, en verano, las heladas en el altiplano…', o: ['Ocurren menos', 'Ocurren más', 'No cambian'] },
+    { p: '¿Qué cultivos afectó la escasez de lluvias en Puno, según el SENAMHI?', o: ['Papa, habas y pastos', 'Café y cacao', 'Arroz y caña'] },
+    { p: '¿Cuánto cubre el Seguro Agrícola Catastrófico 2025 y 2026 en Puno?', o: ['129 000 ha', '12 900 ha', '1,2 millones de ha'] },
+    { p: 'Personas en riesgo muy alto por heladas y friaje en el Perú, según el Cenepred:', o: ['Más de 2,3 millones', 'Unas 230 000', 'Unos 23 millones'] },
+    { p: '¿En cuántos distritos viven esas personas en riesgo muy alto?', o: ['1 256', '125', '12 560'] },
+    { p: '¿Qué es una helada?', o: ['Aire a 0 °C o menos', 'Una lluvia intensa', 'Un viento fuerte'] },
+    { p: '¿Qué es el friaje?', o: ['Frío brusco en la selva', 'Lluvia en la costa', 'Un sismo leve'] },
+    { p: '¿Qué es una sequía?', o: ['Lluvias bajo lo normal por mucho tiempo', 'Una inundación', 'Una helada nocturna'] },
+    { p: '¿Qué significa ENOS?', o: ['El Niño Oscilación del Sur', 'Estación Nacional de Observación Solar', 'Ente Nacional de Ordenamiento Sísmico'] },
+    { p: '¿Qué significa SENAMHI?', o: ['Servicio Nacional de Meteorología e Hidrología', 'Sistema Nacional de Minería', 'Servicio de Monitoreo Hídrico'] },
+    { p: '¿Qué significa INDECI?', o: ['Instituto Nacional de Defensa Civil', 'Instituto de Desarrollo Científico', 'Índice Nacional de Clima'] },
+    { p: '¿Qué norma aprobó el Plan Multisectorial ante Heladas y Friaje 2025 a 2027?', o: ['D. S. N.° 009-2025-PCM', 'Ley N.° 29733', 'Una ordenanza municipal'] },
+    { p: '¿Qué norma actualizó ese plan para el año 2026?', o: ['D. S. N.° 083-2026-PCM', 'Ley N.° 30220', 'Ley N.° 29733'] },
+    { p: '¿Qué ley creó el Sistema Nacional de Gestión del Riesgo de Desastres?', o: ['Ley N.° 29664', 'Ley N.° 30220', 'Ley N.° 29733'] },
+    { p: '¿En qué océano está la región Niño 3.4?', o: ['Pacífico', 'Atlántico', 'Índico'] },
+    { p: '¿Con qué país compartimos el lago Titicaca?', o: ['Bolivia', 'Chile', 'Brasil'] },
+    { p: '¿De qué institución son los ponentes de la sesión 1?', o: ['INDECI Puno', 'SUNEDU', 'Banco Central'] },
+    { p: '¿Qué día de la semana son las sesiones de Diálogos de Altura?', o: ['Jueves', 'Lunes', 'Sábado'] },
+    { p: '¿A qué hora empiezan las sesiones?', o: ['5:00 pm', '9:00 am', '8:00 pm'] },
+    { p: '¿Quién es el vicerrector académico de la UNA Puno?', o: ['Dr. Javier Mamani Paredes', 'Dr. Emilio Flores Mamani', 'Dr. Dante Atilio Salas Ávila'] },
+    { p: '¿Quién es el rector de la UNA Puno?', o: ['Dr. Dante Atilio Salas Ávila', 'Dr. Javier Mamani Paredes', 'Dr. Emilio Flores Mamani'] },
+    { p: '¿Qué dirección organiza el ciclo junto al Vicerrectorado Académico?', o: ['Gestión Académica', 'Admisión', 'Bienestar Universitario'] }
+  ];
+  let Q = [];
+  const COL = ['#E58A32', '#2E7A7A', '#7C3AED', '#2563EB'];
+  const arena = document.getElementById('arena'); if (!arena) return;
+  const $ = id => document.getElementById(id);
+  let i, pts, racha, globos, t0, raf, activo, miNombre = '';
+  const DUR = 12000;
+  function rank(lista) {
+    const ol = $('gRank');
+    if (!lista || !lista.length) { ol.innerHTML = '<li class="vacio">Sé el primero en el ranking</li>'; return; }
+    const med = ['#EAB308', '#9CA3AF', '#B45309'];
+    ol.innerHTML = lista.map((r, k) => '<li' + (r.n === miNombre ? ' class="yo"' : '') + '><span class="pos">' + (k < 3 ? '<i class="fa-solid fa-medal" style="color:' + med[k] + '"></i>' : (k + 1)) + '</span><span class="nom"></span><b>' + r.p + '</b></li>').join('');
+    ol.querySelectorAll('.nom').forEach((s, k) => s.textContent = lista[k].n);
+  }
+  if (typeof google !== 'undefined' && google.script) google.script.run.withSuccessHandler(rank).obtenerRanking(); else rank([]);
+  function limpiar() { arena.querySelectorAll('.globo-r,.puntaje-flot,.arena-fin').forEach(e => e.remove()); }
+  function flot(x, y, txt, col) { const d = document.createElement('div'); d.className = 'puntaje-flot'; d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.color = col; d.textContent = txt; arena.appendChild(d); setTimeout(() => d.remove(), 1000); }
+  function pregunta() {
+    limpiar();
+    if (i >= Q.length) return fin();
+    const q = Q[i];
+    $('gPreg').textContent = 'Pregunta ' + (i + 1) + ' de ' + Q.length; $('gQ').textContent = q.p;
+    const W = arena.clientWidth, H = arena.clientHeight;
+    const orden = q.o.map((t, k) => ({ t, ok: k === 0 })).sort(() => Math.random() - .5);
+    globos = orden.map((g, k) => {
+      const el = document.createElement('div'); el.className = 'globo-r';
+      el.innerHTML = '<div class="cuerpo" style="background:' + COL[(k + i) % 4] + '"></div><div class="hilo"></div>';
+      el.querySelector('.cuerpo').textContent = g.t; if (g.t.length > 22) el.querySelector('.cuerpo').style.fontSize = '11px';
+      arena.appendChild(el);
+      const o = { el, ok: g.ok, x: (W - 130) * (k + .5) / orden.length, y: H - 160 - Math.random() * (H * 0.45), v: .7 + Math.random() * .6, f: Math.random() * 6, vivo: true };
+      el.addEventListener('click', ev => disparo(o, ev));
+      return o;
+    });
+    activo = true; t0 = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(mover);
+  }
+  function mover(ts) {
+    const H = arena.clientHeight, W = arena.clientWidth;
+    const resta = Math.max(0, 1 - (ts - t0) / DUR);
+    $('gTiempo').style.transform = 'scaleX(' + resta + ')';
+    globos.forEach(g => {
+      if (!g.vivo) return;
+      g.y -= g.v * (1 + (1 - resta)); g.f += .03;
+      if (g.y < -150) g.y = H + 20;
+      const x = Math.min(W - 125, Math.max(0, g.x + Math.sin(g.f) * 30));
+      g.el.style.transform = 'translate(' + x + 'px,' + g.y + 'px)';
+    });
+    if (resta <= 0 && activo) { activo = false; racha = 0; $('gRacha').textContent = ''; const b = globos.find(g => g.ok); b.el.querySelector('.cuerpo').style.outline = '4px solid #16A34A'; flot(arena.clientWidth / 2 - 60, 30, '¡Tiempo!', '#DC2626'); setTimeout(() => { i++; pregunta(); }, 1300); }
+    if (activo || globos.some(g => g.vivo)) raf = requestAnimationFrame(mover);
+  }
+  function disparo(g, ev) {
+    if (!activo || !g.vivo) return;
+    const r = arena.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+    if (g.ok) {
+      activo = false; g.vivo = false; g.el.classList.add('pum');
+      racha++; const bono = Math.round(Math.max(0, 1 - (performance.now() - t0) / DUR) * 100) + (racha > 1 ? 25 * (racha - 1) : 0);
+      pts += 100 + bono; $('gPts').textContent = pts; $('gRacha').textContent = racha > 1 ? '¡Racha x' + racha + '!' : '';
+      flot(x - 20, y - 20, '+' + (100 + bono), '#16A34A');
+      setTimeout(() => { i++; pregunta(); }, 900);
+    } else {
+      g.el.classList.add('mal'); pts = Math.max(0, pts - 30); racha = 0; $('gPts').textContent = pts; $('gRacha').textContent = '';
+      flot(x - 20, y - 20, '−30', '#DC2626');
+      setTimeout(() => { g.vivo = false; g.el.remove(); }, 400);
+    }
+  }
+  function fin() {
+    cancelAnimationFrame(raf); $('gQ').textContent = '¡Juego terminado!'; $('gTiempo').style.transform = 'scaleX(0)';
+    const d = document.createElement('div'); d.className = 'arena-fin';
+    d.innerHTML = '<p>Tu puntaje</p><b>' + pts + '</b><p>Escribe tu nombre para entrar al ranking</p><input id="gNom" maxlength="30" placeholder="Tu nombre"><div><button class="btn o" id="gGuardar"><i class="fa-solid fa-trophy"></i> Guardar</button> <button class="btn g" id="gOtra">Jugar de nuevo</button></div>';
+    arena.appendChild(d);
+    $('gOtra').onclick = empezar;
+    $('gGuardar').onclick = () => {
+      const n = $('gNom').value.trim(); if (!n) { $('gNom').focus(); return; }
+      miNombre = n.slice(0, 30); $('gGuardar').disabled = true; $('gGuardar').textContent = 'Guardando...';
+      if (typeof google === 'undefined' || !google.script) return;
+      google.script.run.withSuccessHandler(l => { rank(l); $('gGuardar').textContent = '¡Guardado!'; }).withFailureHandler(() => { $('gGuardar').disabled = false; $('gGuardar').textContent = 'Reintentar'; }).guardarPuntaje(miNombre, pts);
+    };
+  }
+  function empezar() { Q = BANCO.slice().sort(() => Math.random() - .5).slice(0, 8); i = 0; pts = 0; racha = 0; $('gPts').textContent = '0'; $('gRacha').textContent = ''; const ini = $('gInicio'); if (ini) ini.remove(); pregunta(); }
+  $('gJugar').onclick = empezar;
+})();
+
+// Mascota Altu: pasea de lado a lado, huye del mouse y comenta cada sección
+(function () {
+  const m = document.getElementById('mascota'), giro = document.getElementById('mascotaGira'), gl = document.getElementById('globo'), t = document.getElementById('globoTxt'); if (!m) return;
+  const msgs = { ciclo: '¡Hola! Soy Altu. Te acompaño en Diálogos de Altura.', agenda: 'Tres jueves, tres grandes temas para Puno.', lectura: 'Hojea el cuadernillo antes del jueves 3.', juego: '¡Apunta y revienta la respuesta correcta!', huella: '¿Cuánta agua gastas tú? Haz el test.', formato: 'Cada sesión dura dos horas, con tiempo para ti.', inscripcion: '¡Inscríbete, es gratis!', preguntas: '¿Dudas? Aquí están las respuestas.' };
+  let x = 14, dir = 1, vel = .7, huye = 0, ancho = m.offsetWidth || 110;
+  function paso() {
+    const max = window.innerWidth - ancho - 14;
+    x += dir * (huye > 0 ? 6 : vel);
+    if (x < 6) { x = 6; dir = 1; } if (x > max) { x = max; dir = -1; }
+    if (huye > 0) huye--;
+    m.style.left = x + 'px';
+    giro.style.transform = dir > 0 ? 'scaleX(-1)' : 'scaleX(1)';
+    m.classList.add('camina');
+    if (gl.style.display !== 'none') {
+      const der = x + ancho + 230 < window.innerWidth;
+      gl.style.left = (der ? x + ancho + 6 : Math.max(6, x - 232)) + 'px';
+      gl.classList.toggle('izq', !der);
+    }
+    if (Math.random() < .002 && !huye) dir = -dir;
+    requestAnimationFrame(paso);
+  }
+  function asustar(cx, cy) {
+    const r = m.getBoundingClientRect(), mx = r.left + r.width / 2, my = r.top + r.height / 2;
+    if (Math.hypot(cx - mx, cy - my) < 150 && huye < 20) {
+      dir = cx < mx ? 1 : -1; huye = 50;
+      m.classList.remove('salta'); void m.offsetWidth; m.classList.add('salta');
+      t.textContent = ['¡Uy, me asustaste!', '¡No me atrapas!', '¡Corre, corre!'][Math.floor(Math.random() * 3)];
+    }
+  }
+  window.addEventListener('mousemove', e => asustar(e.clientX, e.clientY), { passive: true });
+  window.addEventListener('touchstart', e => { const p = e.touches[0]; if (p) asustar(p.clientX, p.clientY); }, { passive: true });
+  const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && msgs[e.target.id]) t.textContent = msgs[e.target.id]; }), { threshold: 0.35 });
+  Object.keys(msgs).forEach(id => { const el = document.getElementById(id); if (el) obs.observe(el); });
+  requestAnimationFrame(paso);
+})();
+
+// Menú en celular y globo de Altu que se oculta solo
+(function () {
+  const b = document.getElementById('menuBtn'), m = document.getElementById('menu');
+  if (b && m) {
+    b.onclick = () => { m.classList.toggle('abierto'); b.innerHTML = m.classList.contains('abierto') ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bars"></i>'; };
+    m.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { m.classList.remove('abierto'); b.innerHTML = '<i class="fa-solid fa-bars"></i>'; }));
+  }
+  const g = document.getElementById('globo'), t = document.getElementById('globoTxt'); if (!g || !t) return;
+  let tm;
+  const mostrar = () => { if (window.innerWidth > 820) { g.classList.remove('oculto'); return; } g.classList.remove('oculto'); clearTimeout(tm); tm = setTimeout(() => g.classList.add('oculto'), 4000); };
+  new MutationObserver(mostrar).observe(t, { childList: true, characterData: true, subtree: true });
+  mostrar();
+})();
+</script>
+</body>
+</html>
